@@ -322,6 +322,33 @@ function closeSheet() {
 }
 const PAYPAL_DONATE = "https://www.paypal.com/donate/?business=moelyhana%40gmail.com&item_name=ZySens+Autocare&currency_code=USD";
 const GITHUB_SPONSORS = "https://github.com/sponsors/omysurya";
+const SAWERIA_DONATE = "https://saweria.co/omysurya";
+// PayPal Donate is not available for Indonesia; those users get Saweria instead.
+const PAYPAL_UNSUPPORTED_REGIONS = ["ID"];
+const ID_TIMEZONES = ["Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Jayapura"];
+function userRegion() {
+    try {
+        if (ID_TIMEZONES.includes(Intl.DateTimeFormat().resolvedOptions().timeZone)) {
+            return "ID";
+        }
+    } catch {
+        // fall through to the language region
+    }
+    const match = (navigator.language || "").match(/[-_]([A-Za-z]{2})$/);
+    return match ? match[1].toUpperCase() : "";
+}
+function applyDonateRegion() {
+    const paypal = !PAYPAL_UNSUPPORTED_REGIONS.includes(userRegion());
+    $("#donate-amounts").classList.toggle("hidden", !paypal);
+    $("#donate-paypal").classList.toggle("hidden", !paypal);
+    $("#donate-saweria").classList.toggle("hidden", paypal);
+    $("#donate-hint").textContent = tr(paypal ? "donate.hint" : "donate.hintSaweria");
+    if (paypal) {
+        selectDonateAmount(donateAmount);
+    } else {
+        $("#donate-custom-wrap").classList.add("hidden");
+    }
+}
 let donateAmount = "10";
 async function openExternal(url) {
     const opener = window.__TAURI__?.opener;
@@ -1515,7 +1542,11 @@ function bindEvents() {
         }
     });
     $("#empty-connect").addEventListener("click", openSheet);
-    $("#donate-btn").addEventListener("click", () => $("#donate-sheet").classList.remove("hidden"));
+    $("#donate-btn").addEventListener("click", () => {
+        applyDonateRegion();
+        $("#donate-sheet").classList.remove("hidden");
+    });
+    $("#donate-saweria").addEventListener("click", () => void openExternal(SAWERIA_DONATE));
     document.querySelectorAll("#donate-amounts button").forEach((button) => {
         button.addEventListener("click", () => selectDonateAmount(button.dataset.amount));
     });

@@ -457,7 +457,7 @@
               </svg>
             </button>
           </div>
-          <p class="hint" data-i18n="donate.hint">Aplikasi ini gratis. Donasi Anda membantu pengembangan lebih lanjut.</p>
+          <p id="donate-hint" class="hint" data-i18n="donate.hint">Aplikasi ini gratis. Donasi Anda membantu pengembangan lebih lanjut.</p>
           <div class="segmented" id="donate-amounts">
             <button data-amount="5">$5</button>
             <button data-amount="10" class="active">$10</button>
@@ -469,6 +469,7 @@
             <input id="donate-custom" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="25" />
           </label>
           <div class="transport-panel">
+            <button id="donate-saweria" class="btn primary glow hidden" data-i18n="donate.saweria">Donasi lewat Saweria</button>
             <button id="donate-paypal" class="btn primary glow" data-i18n="donate.paypal">Donasi lewat PayPal</button>
             <button id="donate-github" class="btn" data-i18n="donate.github">GitHub Sponsors</button>
           </div>

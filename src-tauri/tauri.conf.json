@@ -44,8 +44,8 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "publisher": "ZySens Autocare",
-    "copyright": "Copyright © 2024-2026 ZySens Autocare. All rights reserved.",
+    "publisher": "ZySens Labs",
+    "copyright": "Copyright © 2026 ZySens Labs. All rights reserved.",
     "shortDescription": "ZySens Autocare — multi-vehicle OBD-II diagnostic tool",
     "longDescription": "ZySens Autocare is a high-performance cross-platform OBD-II diagnostic application. Features real-time multi-sensor telemetry, ECU self-health assessment, trouble code (DTC) reading and clearing, and comprehensive diagnostic report exporting.",
     "macOS": {

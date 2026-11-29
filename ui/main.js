@@ -238,10 +238,7 @@ function engineName() {
 }
 function applyDynamicLabels() {
     $("#brand-sub").textContent = profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
-    $("#empty-desc").textContent = tr("empty.desc", {
-        vehicle: vehicleName(),
-        engine: engineName(),
-    });
+    $("#empty-desc").textContent = tr("empty.desc");
     $("#vehicle-heading").textContent = profile.year
         ? tr("vehicle.heading", { vehicle: vehicleName(), year: profile.year })
         : vehicleName();
@@ -440,7 +437,8 @@ function onConnected(result) {
     stopPolling();
     info = result;
     dtcReport = null;
-    if (result.vin) {
+    // Demo VIN is fake: never write it into the saved vehicle profile.
+    if (result.vin && result.mode !== "demo") {
         applyVinFromEcu(result.vin);
     }
     supported = new Set(result.supported.map((pid) => pid.toUpperCase()));

@@ -84,6 +84,28 @@ export const BRANDS = [
     { name: "Volvo", models: ["S60", "S90", "V40", "XC40", "XC60", "XC90", "Other"] },
     { name: "Lainnya / Other", models: ["Custom", "Unknown", "Other"] },
 ];
+export const MOTO_BRANDS = [
+    { name: "Aprilia", models: ["RS 457", "RSV4", "Tuono V4", "Other"] },
+    { name: "Bajaj", models: ["Dominar 400", "Pulsar 220", "Pulsar NS200", "Other"] },
+    { name: "Benelli", models: ["Leoncino 500", "TNT 25", "TRK 502", "Other"] },
+    { name: "BMW Motorrad", models: ["F 750 GS", "G 310 GS", "G 310 R", "R 1250 GS", "R nineT", "S 1000 RR", "Other"] },
+    { name: "CFMOTO", models: ["250SR", "450SR", "650NK", "800MT", "Other"] },
+    { name: "Ducati", models: ["Diavel", "Monster", "Multistrada", "Panigale V2", "Panigale V4", "Scrambler", "Streetfighter V4", "Other"] },
+    { name: "Harley-Davidson", models: ["Fat Boy", "Iron 883", "Low Rider S", "Pan America", "Road King", "Sportster S", "Street Glide", "Other"] },
+    { name: "Honda", models: ["ADV 160", "Africa Twin", "BeAT", "BeAT Street", "CB150R", "CB650R", "CBR150R", "CBR250RR", "CBR650R", "CRF150L", "Forza", "Genio", "PCX", "Rebel 500", "Revo", "Scoopy", "Sonic", "Supra X 125", "Vario 125", "Vario 160", "Verza", "Other"] },
+    { name: "Husqvarna", models: ["Svartpilen 401", "Vitpilen 401", "Other"] },
+    { name: "Kawasaki", models: ["KLX150", "Ninja 250", "Ninja 400", "Ninja 650", "Ninja ZX-6R", "Ninja ZX-25R", "Versys 650", "Vulcan S", "W175", "Z250", "Z400", "Z650", "Z900", "Other"] },
+    { name: "KTM", models: ["200 Duke", "250 Duke", "390 Adventure", "390 Duke", "790 Duke", "890 Duke", "1290 Super Duke R", "RC 390", "Other"] },
+    { name: "Piaggio / Vespa", models: ["Liberty", "Medley", "Vespa GTS", "Vespa Primavera", "Vespa Sprint", "Other"] },
+    { name: "Royal Enfield", models: ["Classic 350", "Continental GT 650", "Himalayan", "Hunter 350", "Interceptor 650", "Meteor 350", "Other"] },
+    { name: "Suzuki", models: ["Address", "Burgman Street", "GSX-R150", "GSX-S150", "GSX-S750", "Hayabusa", "Nex II", "Satria F150", "Smash", "V-Strom 250", "Other"] },
+    { name: "Triumph", models: ["Bonneville T120", "Scrambler 400 X", "Speed 400", "Speed Triple", "Street Triple", "Tiger 900", "Tiger 1200", "Trident 660", "Other"] },
+    { name: "TVS", models: ["Apache RTR 160", "Apache RTR 200", "Ntorq", "Other"] },
+    { name: "Yamaha", models: ["Aerox", "Byson", "Fino", "FreeGo", "Gear", "Jupiter MX", "Lexi", "Mio", "MT-09", "MT-15", "MT-25", "NMAX", "R15", "R25", "Soul GT", "Tracer 9", "Vixion", "XMAX", "XSR155", "Other"] },
+    { name: "Lainnya / Other", models: ["Custom", "Unknown", "Other"] },
+];
+/** Brand list for the selected vehicle type ("car" or "motor"). */
+export const brandsFor = (type) => (type === "motor" ? MOTO_BRANDS : BRANDS);
 const WMI = {
     JT: "Toyota",
     JTD: "Toyota",
@@ -135,6 +157,24 @@ const WMI = {
     MHY: "Suzuki",
     MM8: "Mazda",
 };
+// World manufacturer codes of motorcycles; decodeVin reports type "motor" for them.
+const MOTO_WMI = {
+    JH2: "Honda",
+    MH1: "Honda",
+    JYA: "Yamaha",
+    MH3: "Yamaha",
+    JKA: "Kawasaki",
+    JS1: "Suzuki",
+    MH8: "Suzuki",
+    ZDM: "Ducati",
+    VBK: "KTM",
+    SMT: "Triumph",
+    "1HD": "Harley-Davidson",
+    WB1: "BMW Motorrad",
+    WB4: "BMW Motorrad",
+    ZAP: "Piaggio / Vespa",
+    MD2: "Bajaj",
+};
 const YEAR_LETTERS = "ABCDEFGHJKLMNPRSTVWXY";
 function decodeYear(code) {
     if (/[1-9]/.test(code)) {
@@ -153,11 +193,13 @@ export function decodeVin(vin) {
     if (clean.length !== 17) {
         return null;
     }
-    const brand = WMI[clean.slice(0, 3)] ?? WMI[clean.slice(0, 2)] ?? null;
+    const motoBrand = MOTO_WMI[clean.slice(0, 3)] ?? null;
+    const brand = motoBrand ?? WMI[clean.slice(0, 3)] ?? WMI[clean.slice(0, 2)] ?? null;
     const code = clean[9];
     const year = decodeYear(code);
     return {
         brand,
+        type: motoBrand ? "motor" : "car",
         year: year ?? null,
         valid: /^[A-HJ-NPR-Z0-9]{17}$/.test(clean),
     };

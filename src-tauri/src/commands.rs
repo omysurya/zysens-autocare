@@ -80,14 +80,15 @@ pub fn set_language(state: State<'_, AppState>, lang: String) -> Result<(), Stri
 pub async fn connect(
     state: State<'_, AppState>,
     config: TransportConfig,
+    protocol: Option<String>,
 ) -> Result<ConnectionInfo, String> {
     let state = state.inner().clone();
     let lang = state.lang();
     let join_lang = lang.clone();
     tauri::async_runtime::spawn_blocking(move || -> Result<ConnectionInfo, String> {
         let (transport, mode, target) = build_transport(config, &lang)?;
-        let elm =
-            Elm327::init(transport, mode, target).map_err(|error| localize_error(&lang, error))?;
+        let elm = Elm327::init_with_protocol(transport, mode, target, protocol.as_deref())
+            .map_err(|error| localize_error(&lang, error))?;
         let info = elm.info();
         *state.connection.lock().unwrap() = Some(elm);
         Ok(info)

@@ -161,7 +161,7 @@
               <div class="card gauge-card glass-card">
                 <div class="gauge-header">
                   <span class="sub-label">TACHOMETER</span>
-                  <span class="gauge-chip">7000 REDLINE</span>
+                  <span id="gauge-chip" class="gauge-chip">7000 REDLINE</span>
                 </div>
                 <div class="canvas-wrap">
                   <canvas id="rpm-gauge" width="340" height="340"></canvas>
@@ -365,6 +365,7 @@
               </div>
             </div>
             <div class="form-grid profile-grid">
+              <label><span data-i18n="vehicle.type">Jenis</span><select id="vehicle-type"><option value="car" data-i18n="vehicle.typeCar">Mobil</option><option value="motor" data-i18n="vehicle.typeMotor">Motor</option></select></label>
               <label><span data-i18n="vehicle.brand">Merk</span><select id="vehicle-brand"></select></label>
               <label><span data-i18n="vehicle.model">Tipe</span><select id="vehicle-model"></select></label>
               <label><span data-i18n="vehicle.year">Tahun</span><select id="vehicle-year"></select></label>
@@ -543,6 +544,11 @@
           <div id="transport-demo" class="transport-panel hidden">
             <p class="muted" data-i18n="sheet.demoHint">Mode demo menampilkan data ECU simulasi.</p>
             <button id="demo-connect" class="btn primary glow" data-i18n="btn.startDemo">Mulai demo</button>
+          </div>
+
+          <div id="protocol-field" class="transport-panel">
+            <label><span data-i18n="sheet.protocol">Protokol ECU</span><select id="obd-protocol"><option value="0" data-i18n="sheet.protocolAuto">Auto (disarankan)</option><option value="3">3 · ISO 9141-2</option><option value="4">4 · ISO 14230-4 KWP (5 baud)</option><option value="5">5 · ISO 14230-4 KWP (fast)</option><option value="6">6 · ISO 15765-4 CAN 11-bit 500k</option><option value="7">7 · ISO 15765-4 CAN 29-bit 500k</option><option value="8">8 · ISO 15765-4 CAN 11-bit 250k</option><option value="9">9 · ISO 15765-4 CAN 29-bit 250k</option><option value="1">1 · SAE J1850 PWM</option><option value="2">2 · SAE J1850 VPW</option></select></label>
+            <p class="hint" data-i18n="sheet.protocolHint">Biarkan Auto untuk mobil. Untuk motor, coba protokol 3, 4, atau 5 jika koneksi gagal.</p>
           </div>
 
           <div id="connect-status" class="connect-status hidden"></div>

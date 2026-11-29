@@ -28,7 +28,8 @@ export const setWindowTitle = async (title) => {
 };
 
 export const setLanguage = (lang) => invoke("set_language", { lang });
-export const connect = (config) => invoke("connect", { config });
+export const connect = (config, protocol) =>
+  invoke("connect", { config, protocol: protocol && protocol !== "0" ? protocol : null });
 export const disconnect = () => invoke("disconnect");
 export const connectionInfo = () => invoke("connection_info");
 export const readPids = (pids) => invoke("read_pids", { pids });

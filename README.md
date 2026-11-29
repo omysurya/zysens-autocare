@@ -126,6 +126,7 @@ Untuk menggunakan aplikasi ini, Anda memerlukan adapter **ELM327** yang banyak d
 ZySens Autocare mendukung seluruh mobil bermesin bensin maupun diesel yang menggunakan standar OBD-II internasional:
 - **Mobil Jepang & Korea**: Toyota, Honda, Daihatsu, Suzuki, Mitsubishi, Nissan, Hyundai, Kia, Mazda, dan lainnya (umumnya tahun 2006 ke atas).
 - **Mobil Eropa & Amerika**: BMW, Mercedes-Benz, Audi, Volkswagen, Ford, Chevrolet, dan lainnya (tahun 2001 ke atas).
+- **Motor:** pilih jenis **Motor** di tab Kendaraan. Motor yang mendukung OBD-II standar (tergantung model, misalnya sebagian Kawasaki, Triumph, KTM, Ducati, Harley-Davidson, dan BMW Motorrad) bisa dibaca. Jika koneksi otomatis gagal, pilih protokol ECU secara manual di layar Hubungkan. Motor dengan konektor diagnostik 4-pin khusus pabrikan (misalnya Honda PGM-FI, Yamaha YDT, Suzuki SDS) belum bisa dibaca adapter ELM327 standar.
 
 ---
 

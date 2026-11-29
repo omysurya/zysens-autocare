@@ -614,7 +614,9 @@ export function detectAnomalies(values, context) {
   const fuelLevel = get("2F");
 
   // 1. Extreme Out-of-Range Checks (sensor failure or short/open circuit)
-  if (rpm !== undefined && (rpm < 0 || rpm > 8500)) {
+  // Motorcycle engines rev far higher than car engines.
+  const rpmLimit = context?.motor ? 16000 : 8500;
+  if (rpm !== undefined && (rpm < 0 || rpm > rpmLimit)) {
     add(
       "0C",
       "out_of_range",

@@ -24,10 +24,10 @@ import {
   setWindowTitle,
 } from "./api.js";
 import { describeDtc } from "./dtc.js";
-import { HistoryChart, RpmGauge } from "./gauge.js";
+import { HistoryChart, RpmGauge, setRpmScale } from "./gauge.js";
 import { t } from "./i18n.js";
 import { FIXED_PIDS, PID_BY_ID, PID_CATALOG, formatValue, pidLabel } from "./pids.js";
-import { BRANDS, VEHICLE_YEARS, decodeVin, describeCalibration, suggestEngine } from "./vehicles.js";
+import { VEHICLE_YEARS, brandsFor, decodeVin, describeCalibration, suggestEngine } from "./vehicles.js";
 let lang = localStorage.getItem("obd.lang") === "en" ? "en" : "id";
 const tr = (key, vars) => t(lang, key, vars);
 function cleanErrorMessage(error, context = "") {
@@ -216,6 +216,7 @@ function loadProfile() {
         if (raw) {
             const parsed = JSON.parse(raw);
             return {
+                type: parsed.type === "motor" ? "motor" : "car",
                 brand: parsed.brand ?? "",
                 model: parsed.model ?? "",
                 year: parsed.year ?? null,
@@ -227,7 +228,7 @@ function loadProfile() {
     catch {
         // Profil lama yang rusak diabaikan.
     }
-    return { brand: "", model: "", year: null, vin: "", engine: "" };
+    return { type: "car", brand: "", model: "", year: null, vin: "", engine: "" };
 }
 function vehicleName() {
     const name = [profile.brand, profile.model].filter(Boolean).join(" ");
@@ -237,6 +238,9 @@ function engineName() {
     return profile.engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
+    const motor = profile.type === "motor";
+    setRpmScale(motor ? 14000 : 7000, motor ? 12000 : 6000);
+    $("#gauge-chip").textContent = `${motor ? 14000 : 7000} REDLINE`;
     // Vehicle/engine details only make sense while an adapter is connected.
     $("#brand-sub").textContent = info && profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
     $("#empty-desc").textContent = tr("empty.desc");
@@ -380,6 +384,7 @@ function donateViaPaypal() {
 }
 function selectTransport(name) {
     lastTransport = name;
+    $("#protocol-field").classList.toggle("hidden", name === "demo");
     localStorage.setItem("obd.transport", name);
     document.querySelectorAll("#transport-tabs button").forEach((button) => {
         button.classList.toggle("active", button.dataset.transport === name);
@@ -884,6 +889,7 @@ function renderVehicle() {
         throttle: values.get("11"),
         map: values.get("0B"),
         maf: values.get("10"),
+        motor: profile.type === "motor",
     });
 
     const scoreVal = $("#ecu-score-val");
@@ -1090,7 +1096,7 @@ async function doConnect(config, label) {
     setSheetBusy(true);
     setSheetStatus(tr("msg.connecting", { label }));
     try {
-        const result = await connect(config);
+        const result = await connect(config, $("#obd-protocol").value);
         onConnected(result);
         showToast(result.mode === "demo"
             ? tr("toast.demo")
@@ -1276,6 +1282,10 @@ function restoreSettings() {
     if (savedTransport && ["ble", "wifi", "serial", "demo"].includes(savedTransport)) {
         lastTransport = savedTransport;
     }
+    const savedProtocol = localStorage.getItem("obd.protocol");
+    if (savedProtocol) {
+        $("#obd-protocol").value = savedProtocol;
+    }
     const host = localStorage.getItem("obd.wifi.host");
     if (host) {
         $("#wifi-host").value = host;
@@ -1294,20 +1304,24 @@ function restoreSettings() {
     }
     selectTransport(lastTransport);
 }
-function initVehicleUi() {
+function renderBrandOptions() {
     const brandSelect = $("#vehicle-brand");
     brandSelect.innerHTML = "";
     const pickBrand = document.createElement("option");
     pickBrand.value = "";
     pickBrand.textContent = lang === "id" ? "— Pilih merk —" : "— Select make —";
     brandSelect.append(pickBrand);
-    for (const brand of BRANDS) {
+    for (const brand of brandsFor(profile.type)) {
         const option = document.createElement("option");
         option.value = brand.name;
         option.textContent = brand.name;
         brandSelect.append(option);
     }
     brandSelect.value = profile.brand;
+}
+function initVehicleUi() {
+    $("#vehicle-type").value = profile.type;
+    renderBrandOptions();
     const yearSelect = $("#vehicle-year");
     yearSelect.innerHTML = "";
     const anyYear = document.createElement("option");
@@ -1332,7 +1346,7 @@ function renderModelOptions() {
     anyModel.value = "";
     anyModel.textContent = lang === "id" ? "— Tipe —" : "— Model —";
     select.append(anyModel);
-    const brand = BRANDS.find((entry) => entry.name === profile.brand);
+    const brand = brandsFor(profile.type).find((entry) => entry.name === profile.brand);
     for (const model of brand?.models ?? []) {
         const option = document.createElement("option");
         option.value = model;
@@ -1357,8 +1371,10 @@ function applyVin() {
         return;
     }
     if (decoded.brand) {
+        profile.type = decoded.type ?? profile.type;
+        $("#vehicle-type").value = profile.type;
         profile.brand = decoded.brand;
-        $("#vehicle-brand").value = decoded.brand;
+        renderBrandOptions();
         renderModelOptions();
     }
     if (decoded.year) {
@@ -1380,7 +1396,10 @@ function applyVinFromEcu(vin) {
         return;
     }
     profile.vin = vin;
+    profile.type = decoded.type ?? profile.type;
+    $("#vehicle-type").value = profile.type;
     profile.brand = decoded.brand;
+    renderBrandOptions();
     if (decoded.year) {
         profile.year = decoded.year;
     }
@@ -1594,6 +1613,19 @@ function bindEvents() {
     });
     $("#vin-apply").addEventListener("click", applyVin);
     $("#export-btn").addEventListener("click", () => void exportData());
+    $("#vehicle-type").addEventListener("change", (event) => {
+        profile.type = event.target.value === "motor" ? "motor" : "car";
+        profile.brand = "";
+        profile.model = "";
+        profile.engine = "";
+        renderBrandOptions();
+        renderModelOptions();
+        $("#vehicle-engine").value = "";
+        saveProfile();
+    });
+    $("#obd-protocol").addEventListener("change", (event) => {
+        localStorage.setItem("obd.protocol", event.target.value);
+    });
     $("#vehicle-brand").addEventListener("change", (event) => {
         profile.brand = event.target.value;
         profile.model = "";

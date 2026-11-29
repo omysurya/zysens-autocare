@@ -1,4 +1,10 @@
-const RPM_MAX = 7000;
+let RPM_MAX = 7000;
+let RPM_REDLINE = 6000;
+/** Car: 7000/6000. Motorcycle: 14000/12000. */
+export function setRpmScale(max, redline) {
+    RPM_MAX = max;
+    RPM_REDLINE = redline;
+}
 const SPEED_MAX = 180;
 const HISTORY = 120;
 const FONT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
@@ -133,7 +139,7 @@ export class RpmGauge {
         ctx.arc(cx, cy, radius + thickness * 0.9, start - 0.05, start + sweep + 0.05);
         ctx.stroke();
         // Redline zone warning arc (6000 - 7000 RPM)
-        const redlineStartAngle = start + sweep * (6000 / RPM_MAX);
+        const redlineStartAngle = start + sweep * (RPM_REDLINE / RPM_MAX);
         ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
         ctx.lineWidth = Math.max(3, size * 0.012);
         ctx.beginPath();
@@ -171,26 +177,29 @@ export class RpmGauge {
         // Dial Ticks and Numbers
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        // Minor ticks (every 200 RPM, total 35 divisions)
-        for (let sub = 0; sub <= 35; sub += 1) {
+        const majors = RPM_MAX / 1000;
+        const divisions = majors * 5;
+        const labelStep = majors > 8 ? 2 : 1;
+        // Minor ticks (5 per 1000 RPM)
+        for (let sub = 0; sub <= divisions; sub += 1) {
             if (sub % 5 === 0)
                 continue; // Major tick takes this spot
-            const angle = start + sweep * (sub / 35);
+            const angle = start + sweep * (sub / divisions);
             const inner = radius - size * 0.025;
             const outer = radius - size * 0.005;
-            ctx.strokeStyle = sub >= 30 ? "rgba(239, 68, 68, 0.5)" : "rgba(90, 125, 145, 0.35)";
+            ctx.strokeStyle = sub >= (RPM_REDLINE / 1000) * 5 ? "rgba(239, 68, 68, 0.5)" : "rgba(90, 125, 145, 0.35)";
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
             ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
             ctx.stroke();
         }
-        // Major ticks (0 to 7 x1000 RPM)
-        for (let tick = 0; tick <= 7; tick += 1) {
-            const angle = start + sweep * (tick / 7);
+        // Major ticks (x1000 RPM)
+        for (let tick = 0; tick <= majors; tick += 1) {
+            const angle = start + sweep * (tick / majors);
             const inner = radius - size * 0.055;
             const outer = radius + size * 0.005;
-            const isRedline = tick >= 6;
+            const isRedline = tick >= RPM_REDLINE / 1000;
             ctx.strokeStyle = isRedline ? "rgba(244, 63, 94, 0.95)" : "rgba(148, 185, 204, 0.75)";
             ctx.lineWidth = isRedline ? 2.5 : 2;
             ctx.beginPath();
@@ -201,7 +210,9 @@ export class RpmGauge {
             const labelRadius = radius - size * 0.115;
             ctx.fillStyle = isRedline ? "#fda4af" : "#94a3b8";
             ctx.font = `700 ${Math.round(size * 0.038)}px ${FONT_SANS}`;
-            ctx.fillText(String(tick), cx + Math.cos(angle) * labelRadius, cy + Math.sin(angle) * labelRadius);
+            if (tick % labelStep === 0) {
+                ctx.fillText(String(tick), cx + Math.cos(angle) * labelRadius, cy + Math.sin(angle) * labelRadius);
+            }
         }
         // Center Needle
         const needleAngle = start + sweep * ratio;

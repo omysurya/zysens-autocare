@@ -64,6 +64,19 @@ impl Elm327 {
         mode: impl Into<String>,
         target: impl Into<String>,
     ) -> Result<Self, Error> {
+        Self::init_with_protocol(transport, mode, target, None)
+    }
+
+    /// Like [`Elm327::init`], optionally forcing an OBD protocol (`ATSP<n>`,
+    /// n = `1`-`9` or `A`-`C`). `None` or `"0"` keeps automatic detection.
+    /// Forcing helps motorcycles, where auto-search often fails on K-line.
+    pub fn init_with_protocol(
+        transport: Box<dyn Transport>,
+        mode: impl Into<String>,
+        target: impl Into<String>,
+        protocol: Option<&str>,
+    ) -> Result<Self, Error> {
+        let select = format!("ATSP{}", normalize_protocol(protocol));
         let mut elm = Self {
             transport,
             mode: mode.into(),
@@ -90,7 +103,7 @@ impl Elm327 {
 
         // A clone that rejects one of these still usually answers the rest, so
         // do not fail the whole connection on a single refused AT command.
-        for command in ["ATE0", "ATL0", "ATS0", "ATH0", "ATSP0"] {
+        for command in ["ATE0", "ATL0", "ATS0", "ATH0", select.as_str()] {
             let _ = elm.send_timeout(command, Duration::from_secs(3));
         }
 
@@ -297,6 +310,19 @@ fn extract_data(text: &str, response_mode: u8, pid: u8) -> Option<Vec<u8>> {
     })
 }
 
+/// Only a single hex digit 0-9 / A-C is a valid ELM327 protocol number.
+fn normalize_protocol(protocol: Option<&str>) -> char {
+    match protocol.map(str::trim).and_then(|p| p.chars().next()) {
+        Some(c)
+            if protocol.map(str::trim).map(str::len) == Some(1)
+                && matches!(c.to_ascii_uppercase(), '0'..='9' | 'A'..='C') =>
+        {
+            c.to_ascii_uppercase()
+        }
+        _ => '0',
+    }
+}
+
 fn check_adapter_error(text: &str) -> Result<(), Error> {
     let upper = text.to_ascii_uppercase();
     for (marker, code) in [
@@ -497,5 +523,15 @@ mod tests {
         assert_eq!(info.voltage, Some(12.4));
         assert!(info.supported.is_empty());
         assert!(info.vin.is_none());
+    }
+
+    #[test]
+    fn protocol_number_is_validated() {
+        assert_eq!(normalize_protocol(None), '0');
+        assert_eq!(normalize_protocol(Some("4")), '4');
+        assert_eq!(normalize_protocol(Some("a")), 'A');
+        assert_eq!(normalize_protocol(Some("ATZ")), '0');
+        assert_eq!(normalize_protocol(Some("")), '0');
+        assert_eq!(normalize_protocol(Some("D")), '0');
     }
 }

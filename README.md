@@ -51,6 +51,25 @@ Aplikasi ini beroperasi dengan prinsip *Read-Only* (hanya membaca data). ZySens 
 | **Kartu Pengenal Kendaraan Otomatis** | Mengenali nomor rangka (VIN), tipe mesin, dan tahun pembuatan kendaraan secara otomatis. |
 | **Ekspor Laporan Servis (Excel/PDF/TXT)** | Simpan catatan riwayat kesehatan mobil ke dalam file Excel untuk ditunjukkan kepada mekanik bengkel langganan Anda. |
 | **Dukungan Dua Bahasa (ID / EN)** | Antarmuka interaktif yang dapat dialihkan secara instan antara Bahasa Indonesia dan Bahasa Inggris. |
+| **Pembaruan Otomatis** | Aplikasi memberi tahu saat ada versi baru dan memasangnya dengan satu klik. |
+
+---
+
+## Unduh Aplikasi
+
+Unduh versi terbaru di halaman **[Releases](https://github.com/omysurya/zysens-autocare/releases/latest)**:
+
+| Perangkat | Berkas |
+| --- | --- |
+| Mac (Apple Silicon & Intel) | `.dmg` |
+| Windows | `.exe` (installer) |
+| Linux | `.AppImage` atau `.deb` |
+
+Aplikasi memeriksa versi terbaru secara otomatis dan bisa memasang pembaruan dengan satu klik.
+
+> **Catatan pemasangan:** rilis ini belum memakai tanda tangan pengembang berbayar, jadi sistem mungkin menampilkan peringatan saat pertama dibuka.
+> - **Mac:** klik kanan aplikasi, pilih **Buka**, lalu konfirmasi **Buka**.
+> - **Windows:** pada layar SmartScreen, klik **Informasi lebih lanjut**, lalu **Tetap jalankan**.
 
 ---
 
@@ -100,6 +119,15 @@ Apakah Anda seorang teknisi otomotif, perekayasa software, atau ingin berkontrib
 Silakan baca dokumentasi teknis lengkap mengenai arsitektur sistem, protokol komunikasi, dan panduan kompilasi mandiri pada berkas berikut:
 
 👉 **[Baca Dokumentasi Arsitektur Teknis (ARCHITECTURE.md)](ARCHITECTURE.md)**
+
+---
+
+## Dukung Pengembangan
+
+ZySens Autocare gratis. Jika aplikasi ini bermanfaat, Anda bisa mendukung pengembangannya lewat tombol **Donasi** di dalam aplikasi, atau langsung melalui:
+
+- [PayPal](https://www.paypal.com/donate/?business=moelyhana%40gmail.com&currency_code=USD)
+- [GitHub Sponsors](https://github.com/sponsors/omysurya)
 
 ---
 

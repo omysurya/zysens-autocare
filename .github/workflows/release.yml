@@ -9,6 +9,9 @@ on:
       - v1.0.0-beta
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -61,8 +64,34 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist
           Compress-Archive -Path "target/release/zysens-autocare.exe", "README.md" -DestinationPath "dist/${{ matrix.artifact_name }}.zip"
 
-      - name: Upload release artifact
+      - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}
           path: dist/*
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: ZySens Autocare ${{ github.ref_name }}
+          body: |
+            ### 🚀 Feature
+            - **Live Multi-Sensor Telemetry**: Real-time RPM, Speed, Coolant, Voltage, Load, and Throttle gauges with 60 FPS canvas rendering.
+            - **ECU Self-Health Assessment**: Automated diagnostic evaluation of voltage rail stability, MIL request state, DTC load, and 100% read-only safety.
+            - **Mode 09 Calibration ID**: Automatic decoding of ECU calibration part numbers (e.g. Denso Toyota `89663-0D010`).
+            - **Multi-Format Export**: One-click diagnostic report export to formatted Excel (`.xlsx`), CSV, and TXT.
+            - **In-App Auto-Update Checker**: Automatic update verification against GitHub Releases with direct platform downloads.
+
+            ### 🔧 Fix
+            - **Graceful Disconnect on Export**: Prevents report corruption or crash if connection drops mid-export; exports latest telemetry snapshot cleanly.
+            - **Clean Window Teardown**: Automatically releases serial, BLE, and TCP ports on window close without locking OS ports.
+            - **Zero Raw Errors**: Sanitizes all technical OS errno strings and stack traces into user-friendly messages.
+
+            ### ⚡ Improve
+            - **Pure Static UI**: Zero Node.js/npm dependencies in build or runtime; sub-second desktop launch.
+            - **Cross-Sensor Anomaly Engine**: Detects implausible sensor correlation and out-of-range sensor drift.
+            - **OS Security Standards**: Full compliance with macOS Gatekeeper (Hardened Runtime & Entitlements) and Windows SmartScreen (`currentUser` NSIS installer).
+          draft: false
+          prerelease: true
+          files: dist/*

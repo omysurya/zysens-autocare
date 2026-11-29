@@ -108,6 +108,122 @@ function cleanErrorMessage(error, context = "") {
     return raw;
 }
 const errorMessage = (error) => cleanErrorMessage(error);
+const CURRENT_VERSION = "v1.0.0-beta";
+
+function isNewerVersion(remote, local) {
+    if (!remote || !local) return false;
+    const clean = (v) => v.replace(/^v/, "").trim();
+    const r = clean(remote);
+    const l = clean(local);
+    if (r === l) return false;
+
+    const parse = (v) => {
+        const [core, pre] = v.split("-");
+        const parts = core.split(".").map(Number);
+        return { major: parts[0] || 0, minor: parts[1] || 0, patch: parts[2] || 0, pre: pre || "" };
+    };
+
+    const rv = parse(r);
+    const lv = parse(l);
+
+    if (rv.major !== lv.major) return rv.major > lv.major;
+    if (rv.minor !== lv.minor) return rv.minor > lv.minor;
+    if (rv.patch !== lv.patch) return rv.patch > lv.patch;
+
+    if (lv.pre && !rv.pre) return true;
+    if (!lv.pre && rv.pre) return false;
+
+    return r > l;
+}
+
+function renderUpdateBanner(release) {
+    const banner = $("#update-banner");
+    const tagEl = $("#update-tag");
+    const titleEl = $("#update-title");
+    const notesEl = $("#update-notes");
+    const downloadBtn = $("#update-download-btn");
+    const dismissBtn = $("#update-dismiss-btn");
+
+    if (!banner || !tagEl || !titleEl || !notesEl || !downloadBtn) return;
+
+    tagEl.textContent = release.tag_name;
+    titleEl.textContent = lang === "id" ? "Pembaruan Versi Baru Tersedia" : "New Version Available";
+
+    let body = release.body || "";
+    notesEl.textContent = body.trim() || (lang === "id" ? "Pembaruan performa dan diagnostik." : "Diagnostic and stability improvements.");
+
+    const userAgent = navigator.userAgent.toLowerCase();
+    let downloadUrl = release.html_url;
+    if (Array.isArray(release.assets)) {
+        let matching;
+        if (userAgent.includes("mac") || userAgent.includes("darwin")) {
+            matching = release.assets.find((a) => a.name.includes("macos") || a.name.includes("darwin") || a.name.endsWith(".dmg") || a.name.endsWith(".zip"));
+        } else if (userAgent.includes("win")) {
+            matching = release.assets.find((a) => a.name.includes("windows") || a.name.endsWith(".exe") || a.name.endsWith(".msi"));
+        } else if (userAgent.includes("linux")) {
+            matching = release.assets.find((a) => a.name.includes("linux") || a.name.endsWith(".AppImage") || a.name.endsWith(".deb"));
+        }
+        if (matching) {
+            downloadUrl = matching.browser_download_url;
+        }
+    }
+
+    downloadBtn.href = downloadUrl;
+    downloadBtn.textContent = lang === "id" ? "Unduh Pembaruan" : "Download Update";
+
+    if (dismissBtn) {
+        dismissBtn.onclick = () => {
+            banner.classList.add("hidden");
+        };
+    }
+
+    banner.classList.remove("hidden");
+}
+
+async function checkForUpdates(manual = false) {
+    const versionBtn = $("#version-btn");
+    try {
+        if (manual && versionBtn) {
+            versionBtn.textContent = lang === "id" ? "Memeriksa..." : "Checking...";
+        }
+        const response = await fetch("https://api.github.com/repos/omysurya/zysens-autocare/releases", {
+            headers: { Accept: "application/vnd.github.v3+json" },
+        });
+        if (!response.ok) {
+            if (manual) {
+                showToast(lang === "id" ? "Tidak dapat memeriksa rilis GitHub saat ini." : "Could not reach GitHub Releases.", true);
+            }
+            return;
+        }
+        const releases = await response.json();
+        if (!Array.isArray(releases) || releases.length === 0) {
+            if (manual) {
+                showToast(lang === "id" ? "Anda sudah memakai versi terbaru." : "You are on the latest version.");
+            }
+            return;
+        }
+
+        const latest = releases[0];
+        const latestTag = latest.tag_name || "";
+
+        if (isNewerVersion(latestTag, CURRENT_VERSION)) {
+            renderUpdateBanner(latest);
+            if (manual) {
+                showToast(lang === "id" ? `Versi baru ditemukan: ${latestTag}` : `New version found: ${latestTag}`);
+            }
+        } else if (manual) {
+            showToast(lang === "id" ? "Anda sudah memakai versi terbaru." : "You are on the latest version.");
+        }
+    } catch {
+        if (manual) {
+            showToast(lang === "id" ? "Gagal memeriksa pembaruan. Periksa koneksi internet." : "Update check failed. Check internet connection.", true);
+        }
+    } finally {
+        if (versionBtn) {
+            versionBtn.textContent = CURRENT_VERSION;
+        }
+    }
+}
 const $ = (selector) => {
     const element = document.querySelector(selector);
     if (!element) {
@@ -1481,6 +1597,10 @@ function bindEvents() {
             }
         }
     });
+    const versionBtn = document.querySelector("#version-btn");
+    if (versionBtn) {
+        versionBtn.addEventListener("click", () => void checkForUpdates(true));
+    }
 }
 async function restoreExistingConnection() {
     try {
@@ -1507,5 +1627,6 @@ async function bootstrap() {
         // Browser preview tanpa Tauri: backend tetap memakai bahasa default.
     }
     await restoreExistingConnection();
+    void checkForUpdates(false);
 }
 void bootstrap();

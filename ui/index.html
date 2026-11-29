@@ -42,6 +42,9 @@
             <span class="rate-dot"></span>
             <span id="rate-text">0.0 Hz</span>
           </span>
+          <button id="version-btn" class="pill" title="Periksa Pembaruan" style="cursor: pointer; font-size: 11px; padding: 4px 8px; border: 1px solid rgba(148,163,184,0.15); background: transparent; color: var(--text-muted)">
+            v1.0.0-beta
+          </button>
           <button id="lang-btn" class="btn icon-text-btn" title="Ganti Bahasa">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
@@ -59,6 +62,21 @@
           </button>
         </div>
       </header>
+
+      <!-- UPDATE NOTIFICATION BANNER -->
+      <div id="update-banner" class="update-banner hidden">
+        <div class="update-banner-content">
+          <div class="update-banner-header">
+            <span class="badge ok" id="update-tag">v1.0.0</span>
+            <strong id="update-title">Pembaruan Tersedia</strong>
+          </div>
+          <div id="update-notes" class="update-notes"></div>
+          <div class="update-actions">
+            <a id="update-download-btn" class="btn primary glow" target="_blank" rel="noopener">Unduh Pembaruan</a>
+            <button id="update-dismiss-btn" class="btn">Tutup</button>
+          </div>
+        </div>
+      </div>
 
       <!-- NAVIGATION TABS -->
       <nav class="tabs" aria-label="Navigasi Utama">

@@ -174,7 +174,7 @@ async function checkForUpdates(manual = false) {
         }
     } catch {
         if (manual) {
-            showToast(lang === "id" ? "Gagal memeriksa pembaruan. Periksa koneksi internet." : "Update check failed. Check internet connection.", true);
+            showToast(lang === "id" ? "Belum bisa memeriksa pembaruan. Periksa koneksi internet atau coba lagi nanti." : "Could not check for updates. Check your internet connection or try again later.", true);
         }
     } finally {
         if (versionBtn) {

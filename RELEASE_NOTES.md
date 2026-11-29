@@ -1,4 +1,4 @@
-## ZySens Autocare v1.0.0: Rilis Publik Pertama
+## ZySens Autocare v1.0.1: Rilis Publik Pertama
 
 Aplikasi diagnostik mobil untuk Mac, Windows, dan Linux. Sambungkan adapter OBD-II ELM327 ke mobil, lalu pantau kondisi mesin dan pahami arti lampu *Check Engine* dalam bahasa yang mudah dimengerti.
 
@@ -10,6 +10,7 @@ Aplikasi diagnostik mobil untuk Mac, Windows, dan Linux. Sambungkan adapter OBD-
 - **Kenali kendaraan otomatis:** nomor rangka (VIN), merk, dan tahun pembuatan terbaca langsung dari mobil. Merk dan tipe juga bisa dipilih manual.
 - **Ekspor laporan:** simpan hasil pemeriksaan ke Excel, CSV, atau TXT untuk ditunjukkan ke bengkel.
 - **Dua bahasa:** Indonesia dan Inggris, bisa diganti kapan saja.
+- **Dukung pengembangan:** tombol **Donasi** di bagian atas aplikasi (PayPal atau GitHub Sponsors) dengan pilihan $5, $10, $15, atau jumlah lain.
 - **Pembaruan otomatis:** aplikasi memberi tahu saat ada versi baru dan bisa memasangnya dengan satu klik.
 
 ### Cara Menghubungkan

@@ -30,10 +30,10 @@
           </div>
           <div class="brand-text">
             <div class="brand-title">
-              <strong>ZYSENS</strong>
+              <strong>ZYSENS_</strong>
               <span class="brand-tag">PRO</span>
             </div>
-            <span id="brand-sub" class="brand-sub">OBD-II</span>
+            <span id="brand-sub" class="brand-sub">Autocare · OBD-II</span>
           </div>
         </div>
 
@@ -42,8 +42,14 @@
             <span class="rate-dot"></span>
             <span id="rate-text">0.0 Hz</span>
           </span>
+          <button id="donate-btn" class="btn icon-text-btn" title="Donasi">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
+            </svg>
+            <span data-i18n="donate.btn">Donasi</span>
+          </button>
           <button id="version-btn" class="pill" title="Periksa Pembaruan" style="cursor: pointer; font-size: 11px; padding: 4px 8px; border: 1px solid rgba(148,163,184,0.15); background: transparent; color: var(--text-muted)">
-            v1.0.0
+            v1.0.1
           </button>
           <button id="lang-btn" class="btn icon-text-btn" title="Ganti Bahasa">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -67,7 +73,7 @@
       <div id="update-banner" class="update-banner hidden">
         <div class="update-banner-content">
           <div class="update-banner-header">
-            <span class="badge ok" id="update-tag">v1.0.0</span>
+            <span class="badge ok" id="update-tag">v1.0.1</span>
             <strong id="update-title">Pembaruan Tersedia</strong>
           </div>
           <div id="update-notes" class="update-notes"></div>
@@ -437,6 +443,38 @@
       </main>
 
       <!-- CONNECTION MODAL / SHEET -->
+      <div id="donate-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="donate-title">
+        <div class="sheet-backdrop" data-close></div>
+        <div class="sheet-panel">
+          <div class="sheet-head">
+            <div class="sheet-head-title">
+              <h2 id="donate-title" data-i18n="donate.title">Dukung ZySens Autocare</h2>
+            </div>
+            <button class="icon-btn" data-close aria-label="Tutup">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <p class="hint" data-i18n="donate.hint">Aplikasi ini gratis. Donasi Anda membantu pengembangan lebih lanjut.</p>
+          <div class="segmented" id="donate-amounts">
+            <button data-amount="5">$5</button>
+            <button data-amount="10" class="active">$10</button>
+            <button data-amount="15">$15</button>
+            <button data-amount="custom" data-i18n="donate.custom">Lainnya</button>
+          </div>
+          <label id="donate-custom-wrap" class="hidden">
+            <span data-i18n="donate.customLabel">Jumlah (USD)</span>
+            <input id="donate-custom" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="25" />
+          </label>
+          <div class="transport-panel">
+            <button id="donate-paypal" class="btn primary glow" data-i18n="donate.paypal">Donasi lewat PayPal</button>
+            <button id="donate-github" class="btn" data-i18n="donate.github">GitHub Sponsors</button>
+          </div>
+        </div>
+      </div>
+
       <div id="connect-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="sheet-backdrop" data-close></div>
         <div class="sheet-panel">

@@ -1,6 +1,6 @@
 [package]
 name = "zysens-autocare"
-version = "1.0.0"
+version = "1.0.1"
 description = "ZySens Autocare — multi-vehicle OBD-II reader"
 authors = ["moely"]
 edition = "2021"
@@ -16,6 +16,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "=2.12.7", features = [] }
 tauri-plugin-blec = "0.20"
 tauri-plugin-dialog = "=2.7.3"
+tauri-plugin-opener = "2"
 rust_xlsxwriter = "0.104"
 obd-core = { path = "../crates/obd-core" }
 serde = { version = "1", features = ["derive"] }

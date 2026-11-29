@@ -108,7 +108,7 @@ function cleanErrorMessage(error, context = "") {
     return raw;
 }
 const errorMessage = (error) => cleanErrorMessage(error);
-const CURRENT_VERSION = "v1.0.0";
+const CURRENT_VERSION = "v1.0.1";
 
 let pendingUpdate = null;
 
@@ -237,7 +237,7 @@ function engineName() {
     return profile.engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
-    $("#brand-sub").textContent = profile.engine ? `${profile.engine} · OBD-II` : "OBD-II";
+    $("#brand-sub").textContent = profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
     $("#empty-desc").textContent = tr("empty.desc", {
         vehicle: vehicleName(),
         engine: engineName(),
@@ -321,7 +321,37 @@ function openSheet() {
     selectTransport(lastTransport);
 }
 function closeSheet() {
-    $("#connect-sheet").classList.add("hidden");
+    document.querySelectorAll(".sheet").forEach((sheet) => sheet.classList.add("hidden"));
+}
+const PAYPAL_DONATE = "https://www.paypal.com/donate/?business=moelyhana%40gmail.com&item_name=ZySens+Autocare&currency_code=USD";
+const GITHUB_SPONSORS = "https://github.com/sponsors/omysurya";
+let donateAmount = "10";
+async function openExternal(url) {
+    const opener = window.__TAURI__?.opener;
+    if (opener?.openUrl) {
+        await opener.openUrl(url);
+    } else {
+        window.open(url, "_blank", "noopener");
+    }
+}
+function selectDonateAmount(value) {
+    donateAmount = value;
+    document.querySelectorAll("#donate-amounts button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.amount === value);
+    });
+    $("#donate-custom-wrap").classList.toggle("hidden", value !== "custom");
+}
+function donateViaPaypal() {
+    let amount = donateAmount;
+    if (amount === "custom") {
+        const parsed = Number($("#donate-custom").value);
+        if (!Number.isFinite(parsed) || parsed < 1 || parsed > 10000) {
+            showToast(tr("donate.invalid"), true);
+            return;
+        }
+        amount = String(Math.round(parsed));
+    }
+    void openExternal(`${PAYPAL_DONATE}&amount=${amount}`);
 }
 function selectTransport(name) {
     lastTransport = name;
@@ -1487,6 +1517,12 @@ function bindEvents() {
         }
     });
     $("#empty-connect").addEventListener("click", openSheet);
+    $("#donate-btn").addEventListener("click", () => $("#donate-sheet").classList.remove("hidden"));
+    document.querySelectorAll("#donate-amounts button").forEach((button) => {
+        button.addEventListener("click", () => selectDonateAmount(button.dataset.amount));
+    });
+    $("#donate-paypal").addEventListener("click", donateViaPaypal);
+    $("#donate-github").addEventListener("click", () => void openExternal(GITHUB_SPONSORS));
     document.querySelectorAll("[data-close]").forEach((element) => {
         element.addEventListener("click", closeSheet);
     });

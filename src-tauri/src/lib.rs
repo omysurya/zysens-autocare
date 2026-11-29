@@ -13,7 +13,9 @@ pub fn run() {
     // The frontend sets the active language through `set_language` as soon as
     // it loads; before that, ZYSENS_LANG (or English) is used for startup logs.
     let startup_lang = std::env::var("ZYSENS_LANG").unwrap_or_else(|_| "en".to_string());
-    let mut builder = tauri::Builder::default().plugin(tauri_plugin_dialog::init());
+    let mut builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init());
     builder = match tauri_plugin_blec::try_init() {
         Ok(plugin) => builder.plugin(plugin),
         Err(err) => {

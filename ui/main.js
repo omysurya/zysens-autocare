@@ -190,9 +190,11 @@ const $ = (selector) => {
     return element;
 };
 let profile = loadProfile();
+// Declared before RpmGauge: its engine-label callback runs during construction.
+let info = null;
+let demoVehicle = null;
 const gauge = new RpmGauge($("#rpm-gauge"), () => engineName());
 const chart = new HistoryChart($("#history-chart"), () => tr("chart.waiting"));
-let info = null;
 let dtcReport = null;
 let supported = new Set();
 const values = new Map();
@@ -208,7 +210,6 @@ let toastTimer;
 let lastTransport = "ble";
 // Must match DEMO_MOTO_VIN in obd-core/src/demo.rs.
 const DEMO_MOTO_VIN = "MH1JM2310PK123456";
-let demoVehicle = null;
 function activeType() {
     return info?.mode === "demo" && demoVehicle ? demoVehicle : profile.type;
 }
@@ -236,22 +237,43 @@ function loadProfile() {
     }
     return { type: "car", brand: "", model: "", year: null, vin: "", engine: "" };
 }
+// Demo uses its own identity: never show the saved profile (e.g. a Yaris) on a motorcycle demo.
+function shownProfile() {
+    if (info?.mode !== "demo" || !demoVehicle) {
+        return profile;
+    }
+    const decoded = info.vin ? decodeVin(info.vin) : null;
+    const motor = demoVehicle === "motor";
+    return {
+        ...profile,
+        brand: decoded?.brand ?? "",
+        model: motor ? "Vario 160" : "Vios",
+        year: decoded?.year ?? null,
+        engine: motor ? "eSP+ 160cc" : "1NZ-FE",
+    };
+}
 function vehicleName() {
-    const name = [profile.brand, profile.model].filter(Boolean).join(" ");
+    const shown = shownProfile();
+    const name = [shown.brand, shown.model].filter(Boolean).join(" ");
     return name || tr("vehicle.generic");
 }
 function engineName() {
-    return profile.engine || tr("vehicle.engineUnknown");
+    return shownProfile().engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
     const motor = activeType() === "motor";
     setRpmScale(motor ? 14000 : 7000, motor ? 12000 : 6000);
     $("#gauge-chip").textContent = `${motor ? 14000 : 7000} REDLINE`;
     // Vehicle/engine details only make sense while an adapter is connected.
-    $("#brand-sub").textContent = info && profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
+    const shown = shownProfile();
+    $("#brand-sub").textContent = info && shown.engine ? `Autocare ${shown.engine} · OBD-II` : "Autocare · OBD-II";
+    const vehicleTab = document.querySelector('.tab[data-view="vehicle"] span');
+    if (vehicleTab) {
+        vehicleTab.textContent = tr(motor ? "tab.vehicleMotor" : "tab.vehicle");
+    }
     $("#empty-desc").textContent = tr("empty.desc");
-    $("#vehicle-heading").textContent = profile.year
-        ? tr("vehicle.heading", { vehicle: vehicleName(), year: profile.year })
+    $("#vehicle-heading").textContent = shown.year
+        ? tr("vehicle.heading", { vehicle: vehicleName(), year: shown.year })
         : vehicleName();
     $("#vehicle-sub").textContent = tr("vehicle.sub", { engine: engineName() });
     const title = info ? `${tr("app.title")} · ${vehicleName()}` : tr("app.title");
@@ -875,9 +897,9 @@ function renderVehicle() {
         [tr("vehicle.voltage"), info.voltage == null ? "—" : `${info.voltage.toFixed(2)} V`],
         [tr("vehicle.calibration"), calDisplay],
         [tr("vehicle.pidCount"), `${supported.size} ` + (lang === "id" ? "kode" : "codes")],
-        [tr("vehicle.brand"), profile.brand || "—"],
-        [tr("vehicle.model"), profile.model || "—"],
-        [tr("vehicle.year"), profile.year ? String(profile.year) : "—"],
+        [tr("vehicle.brand"), shownProfile().brand || "—"],
+        [tr("vehicle.model"), shownProfile().model || "—"],
+        [tr("vehicle.year"), shownProfile().year ? String(shownProfile().year) : "—"],
     ];
     for (const [label, value] of rows) {
         const wrapper = document.createElement("div");
@@ -1495,9 +1517,9 @@ function buildExportPayload(report) {
     return {
         title: tr("app.title"),
         vehicle: rows([
-            [tr("vehicle.brand"), profile.brand || "—"],
-            [tr("vehicle.model"), profile.model || "—"],
-            [tr("vehicle.year"), profile.year ? String(profile.year) : "—"],
+            [tr("vehicle.brand"), shownProfile().brand || "—"],
+            [tr("vehicle.model"), shownProfile().model || "—"],
+            [tr("vehicle.year"), shownProfile().year ? String(shownProfile().year) : "—"],
             [tr("vehicle.engine"), engineName()],
             [tr("vehicle.vin"), profile.vin || source?.vin || "—"],
         ]),

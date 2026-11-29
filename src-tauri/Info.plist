@@ -3,10 +3,16 @@
 <plist version="1.0">
 <dict>
   <key>NSBluetoothAlwaysUsageDescription</key>
-  <string>Aplikasi memakai Bluetooth untuk terhubung ke adapter OBD-II ELM327.</string>
+  <string>ZySens Autocare requires Bluetooth to connect and communicate with wireless ELM327 OBD-II adapters.</string>
   <key>NSBluetoothPeripheralUsageDescription</key>
-  <string>Aplikasi memakai Bluetooth untuk terhubung ke adapter OBD-II ELM327.</string>
+  <string>ZySens Autocare requires Bluetooth to connect and communicate with wireless ELM327 OBD-II adapters.</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Aplikasi memakai jaringan lokal untuk terhubung ke adapter OBD-II ELM327 Wi-Fi.</string>
+  <string>ZySens Autocare requires local network access to communicate with Wi-Fi ELM327 OBD-II adapters via TCP.</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+  <key>NSHumanReadableCopyright</key>
+  <string>Copyright © 2024-2026 ZySens Autocare. All rights reserved.</string>
 </dict>
 </plist>

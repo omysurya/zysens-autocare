@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "ZySens Autocare",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "id.zysens.autocare",
   "build": {
     "frontendDist": "../ui"
@@ -28,13 +28,51 @@
     "targets": "all",
     "icon": [
       "icons/32x32.png",
+      "icons/64x64.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "ZySens Autocare — multi-vehicle OBD-II reader",
-    "longDescription": "ZySens Autocare reads live OBD-II data, diagnostics, and vehicle information from OBD-II compatible vehicles through an ELM327 adapter."
+    "publisher": "ZySens Autocare",
+    "copyright": "Copyright © 2024-2026 ZySens Autocare. All rights reserved.",
+    "shortDescription": "ZySens Autocare — multi-vehicle OBD-II diagnostic tool",
+    "longDescription": "ZySens Autocare is a high-performance cross-platform OBD-II diagnostic application. Features real-time multi-sensor telemetry, ECU self-health assessment, trouble code (DTC) reading and clearing, and comprehensive diagnostic report exporting.",
+    "macOS": {
+      "frameworks": [],
+      "minimumSystemVersion": "10.15",
+      "entitlements": "Entitlements.plist",
+      "exceptionDomain": "",
+      "signingIdentity": null,
+      "hardenedRuntime": true
+    },
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com",
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["English", "Indonesian"],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": null,
+        "sidebarImage": null
+      }
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libwebkit2gtk-4.1-0 | libwebkit2gtk-4.0-37",
+          "libgtk-3-0",
+          "libayatana-appindicator3-1 | libappindicator3-1",
+          "librsvg2-common"
+        ],
+        "section": "utils",
+        "priority": "optional"
+      },
+      "appimage": {
+        "bundleMediaFramework": false
+      }
+    }
   }
 }

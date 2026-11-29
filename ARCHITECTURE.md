@@ -135,3 +135,32 @@ Pembangunan paket rilis lintas sistem operasi dikelola otomatis via GitHub Actio
 - **macOS (Apple Silicon & Intel)**: Kompilasi binary native universal.
 - **Linux (Ubuntu 22.04 LTS)**: Kompilasi terintegrasi dengan dependensi WebKit2GTK 4.1 dan GTK3.
 - **Windows (x64 MSVC)**: Kompilasi binary executable mandiri dengan integrasi runtime WebView2.
+
+---
+
+## 7. Standar Kepercayaan & Keamanan Sistem Operasi (*OS Trust Standards*)
+
+Agar aplikasi dan installer tidak ditandai sebagai program yang mencurigakan (*untrusted application / false positive*) oleh sistem keamanan modern (Apple Gatekeeper, Windows Defender SmartScreen, dan Linux Package Managers), konfigurasi paket telah diselaraskan dengan standar industri global:
+
+### A. macOS (Apple Gatekeeper & Notarization Compliance)
+- **Hardened Runtime**: Diaktifkan secara bawaan (`bundle.macOS.hardenedRuntime: true`) untuk memenuhi persyaratan keamanan macOS 10.15+.
+- **Entitlements Terverifikasi (`src-tauri/Entitlements.plist`)**:
+  - `com.apple.security.network.client`: Akses komunikasi socket TCP ke adapter Wi-Fi.
+  - `com.apple.security.device.bluetooth`: Izin akses modul Bluetooth LE dan Bluetooth SPP.
+  - `com.apple.security.device.serial` & `usb`: Izin akses port virtual serial converter.
+  - `com.apple.security.files.user-selected.read-write`: Izin penyimpanan berkas laporan hasil ekspor.
+- **Deklarasi Izin Info.plist**: Menyediakan string deskripsi transparan untuk `NSBluetoothAlwaysUsageDescription`, `NSBluetoothPeripheralUsageDescription`, dan `NSLocalNetworkUsageDescription`.
+
+### B. Windows (Microsoft SmartScreen & UAC Mitigation)
+- **NSIS `currentUser` Mode**: Installer dikonfigurasi untuk pemasangan per-user (`%LOCALAPPDATA%\Programs`) tanpa meminta eskalasi Administrator (*UAC elevation prompt*). Pemasangan non-elevated meminimalkan resistensi reputasi pada Windows Defender SmartScreen.
+- **Metadata PE Binary Lengkap**: Header binary disematkan informasi resmi:
+  - `Publisher`: "ZySens Autocare"
+  - `LegalCopyright`: "Copyright © 2024-2026 ZySens Autocare"
+  - `FileDescription`: "ZySens Autocare — multi-vehicle OBD-II diagnostic tool"
+  - `Version`: `1.0.0`
+  - Ikon resolusi tinggi berformat `.ico` multi-layer (16x16 hingga 256x256).
+- **Manifest `asInvoker`**: Menolak eksekusi administratif yang tidak dibutuhkan, menjamin eksekusi aman di lingkungan korporat maupun personal.
+
+### C. Linux (Freedesktop & Package Manager Compliance)
+- **Debian Control Dependencies**: Menyatakan pustaka bersama (*shared libraries*) resmi sistem operasi (`libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libayatana-appindicator3-1`, `librsvg2-common`) sehingga instalasi via `apt` atau `dpkg` berjalan mulus tanpa konflik pustaka usang.
+- **Standar Kategori XDG**: Didaftarkan ke kategori `Utility;Engineering;Automotive;` pada desktop entry `.desktop`.

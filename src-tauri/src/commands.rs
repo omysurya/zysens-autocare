@@ -20,7 +20,11 @@ pub enum TransportConfig {
     Ble { address: String },
     Wifi { host: String, port: u16 },
     Serial { path: String, baud: u32 },
-    Demo,
+    Demo {
+        /// "motor" for the motorcycle simulation; anything else is a car.
+        #[serde(default)]
+        vehicle: Option<String>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -342,8 +346,8 @@ fn build_transport(
                 Err(tr(lang, "serial_mobile", &[]))
             }
         }
-        TransportConfig::Demo => Ok((
-            Box::new(DemoTransport::new()),
+        TransportConfig::Demo { vehicle } => Ok((
+            Box::new(DemoTransport::with_vehicle(vehicle.as_deref() == Some("motor"))),
             "demo".into(),
             tr(lang, "target_demo", &[]),
         )),

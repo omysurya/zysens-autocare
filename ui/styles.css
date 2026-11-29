@@ -376,6 +376,15 @@ button {
   transition: opacity 0.16s ease;
 }
 
+.tab:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tab:disabled:hover {
+  background: transparent;
+}
+
 .tab:hover {
   color: var(--text-sub);
 }

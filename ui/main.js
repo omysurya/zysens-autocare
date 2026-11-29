@@ -206,6 +206,12 @@ let pollBusy = false;
 let errorStreak = 0;
 let toastTimer;
 let lastTransport = "ble";
+// Must match DEMO_MOTO_VIN in obd-core/src/demo.rs.
+const DEMO_MOTO_VIN = "MH1JM2310PK123456";
+let demoVehicle = null;
+function activeType() {
+    return info?.mode === "demo" && demoVehicle ? demoVehicle : profile.type;
+}
 let sampleTimes = [];
 let lastHzUpdate = 0;
 let sensorSearchQuery = "";
@@ -238,7 +244,7 @@ function engineName() {
     return profile.engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
-    const motor = profile.type === "motor";
+    const motor = activeType() === "motor";
     setRpmScale(motor ? 14000 : 7000, motor ? 12000 : 6000);
     $("#gauge-chip").textContent = `${motor ? 14000 : 7000} REDLINE`;
     // Vehicle/engine details only make sense while an adapter is connected.
@@ -393,7 +399,24 @@ function selectTransport(name) {
         $(`#transport-${transport}`).classList.toggle("hidden", transport !== name);
     });
 }
+function updateTabs() {
+    const unlocked = Boolean(info?.ecuOnline);
+    document.querySelectorAll(".tab").forEach((tab) => {
+        if (tab.dataset.view === "dashboard") {
+            return;
+        }
+        tab.disabled = !unlocked;
+        tab.title = unlocked ? "" : tr("tab.locked");
+    });
+    if (!unlocked) {
+        switchView("dashboard");
+    }
+}
 function switchView(name) {
+    const target = document.querySelector(`.tab[data-view="${name}"]`);
+    if (target?.disabled) {
+        return;
+    }
     document.querySelectorAll(".tab").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.view === name);
     });
@@ -450,8 +473,10 @@ function resetConnectionUi() {
     });
     renderMil();
     resetDtcLists();
+    demoVehicle = null;
     renderEcuHealthOffline();
     applyDynamicLabels();
+    updateTabs();
 }
 function renderEcuHealthOffline() {
     $("#ecu-score-val").textContent = "--";
@@ -470,6 +495,7 @@ function renderEcuHealthOffline() {
 function onConnected(result) {
     stopPolling();
     info = result;
+    demoVehicle = result.mode === "demo" ? (result.vin === DEMO_MOTO_VIN ? "motor" : "car") : null;
     dtcReport = null;
     // Demo VIN is fake: never write it into the saved vehicle profile.
     if (result.vin && result.mode !== "demo") {
@@ -511,6 +537,7 @@ function onConnected(result) {
     renderMil();
     resetDtcLists();
     applyDynamicLabels();
+    updateTabs();
     if (result.ecuOnline) {
         startPolling();
     }
@@ -889,7 +916,7 @@ function renderVehicle() {
         throttle: values.get("11"),
         map: values.get("0B"),
         maf: values.get("10"),
-        motor: profile.type === "motor",
+        motor: activeType() === "motor",
     });
 
     const scoreVal = $("#ecu-score-val");
@@ -1595,7 +1622,8 @@ function bindEvents() {
     $("#serial-refresh").addEventListener("click", () => void refreshSerialPorts());
     $("#serial-detect").addEventListener("click", () => void detectSerial());
     $("#serial-connect").addEventListener("click", connectSerial);
-    $("#demo-connect").addEventListener("click", () => doConnect({ kind: "demo" }, "mode demo"));
+    $("#demo-car").addEventListener("click", () => doConnect({ kind: "demo", vehicle: "car" }, "demo mobil"));
+    $("#demo-motor").addEventListener("click", () => doConnect({ kind: "demo", vehicle: "motor" }, "demo motor"));
     $("#read-dtc").addEventListener("click", () => void refreshDtcs());
     $("#clear-dtc").addEventListener("click", () => void clearAllDtcs());
     $("#ecu-retry").addEventListener("click", () => void retryEcu());

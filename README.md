@@ -105,4 +105,4 @@ Silakan baca dokumentasi teknis lengkap mengenai arsitektur sistem, protokol kom
 
 ## Privasi & Keamanan Data
 
-Privasi Anda terjamin sepenuhnya. ZySens Autocare memproses seluruh data diagnostik secara lokal pada perangkat Anda. Aplikasi ini tidak mengirimkan data kendaraan, riwayat perjalanan, atau informasi nomor rangka (VIN) ke server internet mana pun.
+Privasi Anda terjamin sepenuhnya. ZySens Autocare memproses seluruh data diagnostik secara lokal pada perangkat Anda. Aplikasi ini tidak mengirimkan data kendaraan, riwayat perjalanan, atau informasi nomor rangka (VIN) ke server internet mana pun. Satu-satunya koneksi internet adalah pengecekan dan pengunduhan pembaruan dari GitHub Releases (`github.com`). Paket pembaruan diverifikasi dengan tanda tangan digital sebelum dipasang, dan tidak ada data pengguna atau kendaraan yang dikirim.

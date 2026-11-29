@@ -29,6 +29,13 @@ pub fn run() {
         }
     };
 
+    #[cfg(desktop)]
+    {
+        builder = builder
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_process::init());
+    }
+
     builder
         .manage(AppState::default())
         .on_window_event(|window, event| {

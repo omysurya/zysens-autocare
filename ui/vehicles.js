@@ -36,51 +36,52 @@ const ENGINE_BY_MODEL = {
 export function suggestEngine(brand, model) {
     return ENGINE_BY_MODEL[`${brand}|${model}`] ?? "";
 }
-export const VEHICLE_YEARS = Array.from({ length: 31 }, (_, index) => 1996 + index);
+const MAX_YEAR = new Date().getFullYear() + 1;
+export const VEHICLE_YEARS = Array.from({ length: MAX_YEAR - 1996 + 1 }, (_, index) => 1996 + index);
 export const BRANDS = [
-    { name: "Toyota", models: ["Vios", "Yaris", "Corolla", "Camry", "Avanza", "Innova", "Fortuner", "Rush", "Hilux", "Land Cruiser", "Alphard", "Harrier", "Prius", "Raize", "Corolla Cross", "Other"] },
-    { name: "Honda", models: ["Civic", "Jazz", "City", "Accord", "CR-V", "HR-V", "BR-V", "Amaze", "Mobilio", "Odyssey", "Pilot", "e", "Other"] },
-    { name: "Suzuki", models: ["Swift", "Dzire", "Baleno", "Vitara", "Jimny", "Ertiga", "XL7", "S-Cross", "Ciaz", "Alto", "Wagon R", "Other"] },
-    { name: "Daihatsu", models: ["Ayla", "Avanza", "Xenia", "Terios", "Sirion", "Charade", "Mira", "Rocky", "Other"] },
-    { name: "Mitsubishi", models: ["Xpander", "Outlander", "Pajero", "Triton", "Colt", "Lancer", "Mirage", "Attrage", "ASX", "Other"] },
-    { name: "Hyundai", models: ["Avante", "Elantra", "Sonata", "Tucson", "Santa Fe", "Creta", "Venue", "Accent", "Ioniq", "Staria", "Other"] },
-    { name: "Kia", models: ["Rio", "Cerato", "Forte", "Sportage", "Sorento", "Carnival", "Picanto", "Stonic", "Telluride", "EV6", "Other"] },
-    { name: "Nissan", models: ["X-Trail", "Navara", "Patrol", "Sentra", "Altima", "Rogue", "Juke", "March", "Grand Livina", "Leaf", "Other"] },
-    { name: "Mazda", models: ["Mazda2", "Mazda3", "Mazda6", "CX-3", "CX-5", "CX-9", "BT-50", "MX-5", "Other"] },
-    { name: "Ford", models: ["Fiesta", "Focus", "Ranger", "Everest", "Escape", "Explorer", "Mustang", "Transit", "Other"] },
-    { name: "Chevrolet", models: ["Spark", "Aveo", "Cruze", "Malibu", "Colorado", "Tahoe", "Silverado", "Orlando", "Other"] },
-    { name: "BMW", models: ["1 Series", "3 Series", "5 Series", "7 Series", "X1", "X3", "X5", "X7", "i3", "Other"] },
-    { name: "Mercedes-Benz", models: ["A-Class", "C-Class", "E-Class", "S-Class", "GLC", "GLE", "GLS", "Vito", "Other"] },
-    { name: "Audi", models: ["A1", "A3", "A4", "A6", "Q3", "Q5", "Q7", "e-tron", "Other"] },
-    { name: "Volkswagen", models: ["Polo", "Golf", "Jetta", "Passat", "Tiguan", "Touareg", "ID.4", "Amarok", "Other"] },
-    { name: "Skoda", models: ["Fabia", "Octavia", "Superb", "Kariaq", "Koshak", "Other"] },
-    { name: "Peugeot", models: ["208", "308", "408", "508", "2008", "3008", "5008", "Other"] },
-    { name: "Renault", models: ["Clio", "Duster", "Captur", "Megane", "Talisman", "Koleos", "Other"] },
-    { name: "Citroen", models: ["C3", "C4", "C5", "C3 Aircross", "Jumpy", "Other"] },
-    { name: "Fiat", models: ["500", "Punto", "Linea", "Doblo", "Strada", "Other"] },
-    { name: "Jeep", models: ["Wrangler", "Cherokee", "Grand Cherokee", "Compass", "Renegade", "Other"] },
-    { name: "Dodge", models: ["Caliber", "Journey", "Charger", "Challenger", "Ram", "Other"] },
-    { name: "Chrysler", models: ["300C", "PT Cruiser", "Voyager", "Pacifica", "Other"] },
+    { name: "Audi", models: ["A1", "A3", "A4", "A6", "e-tron", "Q3", "Q5", "Q7", "Other"] },
+    { name: "BMW", models: ["1 Series", "3 Series", "5 Series", "7 Series", "i3", "X1", "X3", "X5", "X7", "Other"] },
+    { name: "Buick", models: ["Enclave", "Excelle", "Regal", "Verano", "Other"] },
+    { name: "BYD", models: ["Atto 3", "Dolphin", "Han", "Seal", "Song", "Tang", "Other"] },
     { name: "Cadillac", models: ["ATS", "CTS", "Escalade", "XT5", "Other"] },
-    { name: "Buick", models: ["Excelle", "Verano", "Enclave", "Regal", "Other"] },
-    { name: "Volvo", models: ["V40", "S60", "S90", "XC40", "XC60", "XC90", "Other"] },
-    { name: "Subaru", models: ["Impreza", "Forester", "Outback", "Legacy", "XV", "BRZ", "Other"] },
-    { name: "Lexus", models: ["IS", "ES", "GS", "LS", "NX", "RX", "UX", "LX", "Other"] },
+    { name: "Chery", models: ["Arrizo", "EQQ", "Omoda", "Tiggo", "Other"] },
+    { name: "Chevrolet", models: ["Aveo", "Colorado", "Cruze", "Malibu", "Orlando", "Silverado", "Spark", "Tahoe", "Other"] },
+    { name: "Chrysler", models: ["300C", "Pacifica", "PT Cruiser", "Voyager", "Other"] },
+    { name: "Citroen", models: ["C3", "C3 Aircross", "C4", "C5", "Jumpy", "Other"] },
+    { name: "Daihatsu", models: ["Avanza", "Ayla", "Charade", "Mira", "Rocky", "Sirion", "Terios", "Xenia", "Other"] },
+    { name: "Dodge", models: ["Caliber", "Challenger", "Charger", "Journey", "Ram", "Other"] },
+    { name: "Fiat", models: ["500", "Doblo", "Linea", "Punto", "Strada", "Other"] },
+    { name: "Ford", models: ["Escape", "Everest", "Explorer", "Fiesta", "Focus", "Mustang", "Ranger", "Transit", "Other"] },
+    { name: "Geely", models: ["Atlas", "Azkarra", "Coolray", "Emgrand", "Other"] },
+    { name: "Great Wall", models: ["Haval", "Pao", "Wingle", "Other"] },
+    { name: "Honda", models: ["Accord", "Amaze", "BR-V", "City", "Civic", "CR-V", "e", "HR-V", "Jazz", "Mobilio", "Odyssey", "Pilot", "Other"] },
+    { name: "Hyundai", models: ["Accent", "Avante", "Creta", "Elantra", "Ioniq", "Santa Fe", "Sonata", "Staria", "Tucson", "Venue", "Other"] },
     { name: "Infiniti", models: ["G", "Q50", "Q60", "QX50", "QX80", "Other"] },
-    { name: "Isuzu", models: ["D-Max", "MU-X", "Elf", "Trooper", "Other"] },
-    { name: "Tesla", models: ["Model 3", "Model Y", "Model S", "Model X", "Cybertruck", "Other"] },
-    { name: "BYD", models: ["Atto 3", "Dolphin", "Seal", "Song", "Han", "Tang", "Other"] },
-    { name: "Chery", models: ["Tiggo", "Arrizo", "EQQ", "Omoda", "Other"] },
-    { name: "Geely", models: ["Emgrand", "Coolray", "Atlas", "Azkarra", "Other"] },
-    { name: "Great Wall", models: ["Haval", "Wingle", "Pao", "Other"] },
-    { name: "Proton", models: ["Exora", "Preve", "Perdana", "Saga", "Persona", "X70", "Other"] },
-    { name: "Perodua", models: ["Axia", "Bezza", "Myvi", "Alza", "Daihatsu", "Other"] },
-    { name: "Tata", models: ["Nano", "Indica", "Bolt", "Nexon", "Harrier", "Other"] },
-    { name: "Mahindra", models: ["Bolero", "Scorpio", "XUV500", "Thar", "Other"] },
-    { name: "Mini", models: ["Cooper", "Countryman", "Clubman", "Other"] },
-    { name: "Jaguar", models: ["XE", "XF", "F-Pace", "E-Pace", "Other"] },
-    { name: "Land Rover", models: ["Defender", "Discovery", "Range Rover", "Evoque", "Other"] },
+    { name: "Isuzu", models: ["D-Max", "Elf", "MU-X", "Trooper", "Other"] },
+    { name: "Jaguar", models: ["E-Pace", "F-Pace", "XE", "XF", "Other"] },
+    { name: "Jeep", models: ["Cherokee", "Compass", "Grand Cherokee", "Renegade", "Wrangler", "Other"] },
+    { name: "Kia", models: ["Carnival", "Cerato", "EV6", "Forte", "Picanto", "Rio", "Sorento", "Sportage", "Stonic", "Telluride", "Other"] },
+    { name: "Land Rover", models: ["Defender", "Discovery", "Evoque", "Range Rover", "Other"] },
+    { name: "Lexus", models: ["ES", "GS", "IS", "LS", "LX", "NX", "RX", "UX", "Other"] },
+    { name: "Mahindra", models: ["Bolero", "Scorpio", "Thar", "XUV500", "Other"] },
+    { name: "Mazda", models: ["BT-50", "CX-3", "CX-5", "CX-9", "Mazda2", "Mazda3", "Mazda6", "MX-5", "Other"] },
+    { name: "Mercedes-Benz", models: ["A-Class", "C-Class", "E-Class", "GLC", "GLE", "GLS", "S-Class", "Vito", "Other"] },
+    { name: "Mini", models: ["Clubman", "Cooper", "Countryman", "Other"] },
+    { name: "Mitsubishi", models: ["ASX", "Attrage", "Colt", "Lancer", "Mirage", "Outlander", "Pajero", "Triton", "Xpander", "Other"] },
+    { name: "Nissan", models: ["Altima", "Grand Livina", "Juke", "Leaf", "March", "Navara", "Patrol", "Rogue", "Sentra", "X-Trail", "Other"] },
+    { name: "Perodua", models: ["Alza", "Axia", "Bezza", "Myvi", "Other"] },
+    { name: "Peugeot", models: ["208", "308", "408", "508", "2008", "3008", "5008", "Other"] },
     { name: "Porsche", models: ["911", "Cayenne", "Macan", "Panamera", "Taycan", "Other"] },
+    { name: "Proton", models: ["Exora", "Perdana", "Persona", "Preve", "Saga", "X70", "Other"] },
+    { name: "Renault", models: ["Captur", "Clio", "Duster", "Koleos", "Megane", "Talisman", "Other"] },
+    { name: "Skoda", models: ["Fabia", "Kariaq", "Koshak", "Octavia", "Superb", "Other"] },
+    { name: "Subaru", models: ["BRZ", "Forester", "Impreza", "Legacy", "Outback", "XV", "Other"] },
+    { name: "Suzuki", models: ["Alto", "Baleno", "Ciaz", "Dzire", "Ertiga", "Jimny", "S-Cross", "Swift", "Vitara", "Wagon R", "XL7", "Other"] },
+    { name: "Tata", models: ["Bolt", "Harrier", "Indica", "Nano", "Nexon", "Other"] },
+    { name: "Tesla", models: ["Cybertruck", "Model 3", "Model S", "Model X", "Model Y", "Other"] },
+    { name: "Toyota", models: ["Alphard", "Avanza", "Camry", "Corolla", "Corolla Cross", "Fortuner", "Harrier", "Hilux", "Innova", "Land Cruiser", "Prius", "Raize", "Rush", "Vios", "Yaris", "Other"] },
+    { name: "Volkswagen", models: ["Amarok", "Golf", "ID.4", "Jetta", "Passat", "Polo", "Tiguan", "Touareg", "Other"] },
+    { name: "Volvo", models: ["S60", "S90", "V40", "XC40", "XC60", "XC90", "Other"] },
     { name: "Lainnya / Other", models: ["Custom", "Unknown", "Other"] },
 ];
 const WMI = {
@@ -105,7 +106,6 @@ const WMI = {
     LFV: "Volkswagen",
     LSV: "Volkswagen",
     LS5: "Chery",
-    LZW: "SAIC-GM",
     MA3: "Suzuki",
     JA3: "Mitsubishi",
     "1M8": "Mitsubishi",
@@ -115,7 +115,7 @@ const WMI = {
     "3FA": "Ford",
     "1FA": "Ford",
     "1C4": "Chrysler",
-    "1C6": "Ram",
+    "1C6": "Dodge",
     "1J4": "Jeep",
     YV1: "Volvo",
     VF1: "Renault",
@@ -125,40 +125,29 @@ const WMI = {
     "5YJ": "Tesla",
     LGX: "BYD",
     LVR: "Geely",
+    MHF: "Toyota",
+    MHK: "Daihatsu",
+    MMB: "Mitsubishi",
+    MMC: "Mitsubishi",
+    MRH: "Honda",
+    MR0: "Toyota",
+    MNT: "Nissan",
+    MHY: "Suzuki",
+    MM8: "Mazda",
 };
-const YEAR_CODE = {
-    Y: 2000,
-    "1": 2001,
-    "2": 2002,
-    "3": 2003,
-    "4": 2004,
-    "5": 2005,
-    "6": 2006,
-    "7": 2007,
-    "8": 2008,
-    "9": 2009,
-    A: 2010,
-    B: 2011,
-    C: 2012,
-    D: 2013,
-    E: 2014,
-    F: 2015,
-    G: 2016,
-    H: 2017,
-    J: 2018,
-    K: 2019,
-    L: 2020,
-    M: 2021,
-    N: 2022,
-    P: 2023,
-    R: 2024,
-    S: 2025,
-    T: 2026,
-    V: 2027,
-    W: 2028,
-    X: 2029,
-    Y2: 2030,
-};
+const YEAR_LETTERS = "ABCDEFGHJKLMNPRSTVWXY";
+function decodeYear(code) {
+    if (/[1-9]/.test(code)) {
+        return 2000 + Number(code);
+    }
+    const index = YEAR_LETTERS.indexOf(code);
+    if (index < 0) {
+        return null;
+    }
+    // 30-year cycle: pick the latest year that is not in the far future.
+    const year = 2010 + index;
+    return year > MAX_YEAR ? year - 30 : year;
+}
 export function decodeVin(vin) {
     const clean = vin.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (clean.length !== 17) {
@@ -166,7 +155,7 @@ export function decodeVin(vin) {
     }
     const brand = WMI[clean.slice(0, 3)] ?? WMI[clean.slice(0, 2)] ?? null;
     const code = clean[9];
-    const year = YEAR_CODE[code] ?? (code === "Y" ? 2000 : null);
+    const year = decodeYear(code);
     return {
         brand,
         year: year ?? null,

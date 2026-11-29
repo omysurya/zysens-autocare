@@ -20,12 +20,21 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyRUEwODZBMTZGNzE4MkEKUldRcUdQY1dhZ2pxZ3NLSkNjME5jZG4zdnNxa2NsaDdMZmNiQitkeWp0aFU3QllQbmdYbW4yV0wK",
+      "endpoints": [
+        "https://github.com/omysurya/zysens-autocare/releases/latest/download/latest.json"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "createUpdaterArtifacts": true,
+    "targets": ["app", "dmg", "nsis", "deb", "appimage"],
     "icon": [
       "icons/32x32.png",
       "icons/64x64.png",
@@ -41,7 +50,7 @@
     "longDescription": "ZySens Autocare is a high-performance cross-platform OBD-II diagnostic application. Features real-time multi-sensor telemetry, ECU self-health assessment, trouble code (DTC) reading and clearing, and comprehensive diagnostic report exporting.",
     "macOS": {
       "frameworks": [],
-      "minimumSystemVersion": "10.15",
+      "minimumSystemVersion": "11.0",
       "entitlements": "Entitlements.plist",
       "exceptionDomain": "",
       "signingIdentity": null,

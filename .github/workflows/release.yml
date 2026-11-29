@@ -1,14 +1,9 @@
-name: Release Builds & Multi-Platform Bundles
+name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ["v*"]
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -20,79 +15,65 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            target: aarch64-apple-darwin
-            artifact_name: zysens-autocare-macos-arm64
-          - os: macos-13
-            target: x86_64-apple-darwin
-            artifact_name: zysens-autocare-macos-x86_64
+            target: universal-apple-darwin
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            artifact_name: zysens-autocare-linux-x86_64
+            rust_targets: ""
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            artifact_name: zysens-autocare-windows-x64
-
+            rust_targets: ""
     runs-on: ${{ matrix.os }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - name: Install Linux dependencies (Ubuntu)
+      - name: Linux deps
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libudev-dev libdbus-1-dev pkg-config patchelf
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev \
+            libayatana-appindicator3-dev librsvg2-dev libssl-dev libudev-dev \
+            libdbus-1-dev patchelf xdg-utils pkg-config
 
-      - name: Build release binary
-        run: cargo build --release --manifest-path src-tauri/Cargo.toml
-
-      - name: Package artifacts (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          mkdir -p dist
-          zip -9 dist/${{ matrix.artifact_name }}.zip target/release/zysens-autocare README.md
-
-      - name: Package artifacts (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path dist
-          Compress-Archive -Path "target/release/zysens-autocare.exe", "README.md" -DestinationPath "dist/${{ matrix.artifact_name }}.zip"
-
-      - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          name: ${{ matrix.artifact_name }}
-          path: dist/*
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
 
-      - name: Publish to GitHub Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+      - uses: actions/setup-node@v4
         with:
-          name: ZySens Autocare ${{ github.ref_name }}
-          body: |
-            ### 🚀 Feature
-            - **Live Multi-Sensor Telemetry**: Real-time RPM, Speed, Coolant, Voltage, Load, and Throttle gauges with 60 FPS canvas rendering.
-            - **ECU Self-Health Assessment**: Automated diagnostic evaluation of voltage rail stability, MIL request state, DTC load, and 100% read-only safety.
-            - **Mode 09 Calibration ID**: Automatic decoding of ECU calibration part numbers (e.g. Denso Toyota `89663-0D010`).
-            - **Multi-Format Export**: One-click diagnostic report export to formatted Excel (`.xlsx`), CSV, and TXT.
-            - **In-App Auto-Update Checker**: Automatic update verification against GitHub Releases with direct platform downloads.
+          node-version: 22
 
-            ### 🔧 Fix
-            - **Graceful Disconnect on Export**: Prevents report corruption or crash if connection drops mid-export; exports latest telemetry snapshot cleanly.
-            - **Clean Window Teardown**: Automatically releases serial, BLE, and TCP ports on window close without locking OS ports.
-            - **Zero Raw Errors**: Sanitizes all technical OS errno strings and stack traces into user-friendly messages.
+      - name: Run tests
+        run: cargo test -p obd-core --lib -- --skip tcp_transport_round_trip
 
-            ### ⚡ Improve
-            - **Pure Static UI**: Zero Node.js/npm dependencies in build or runtime; sub-second desktop launch.
-            - **Cross-Sensor Anomaly Engine**: Detects implausible sensor correlation and out-of-range sensor drift.
-            - **OS Security Standards**: Full compliance with macOS Gatekeeper (Hardened Runtime & Entitlements) and Windows SmartScreen (`currentUser` NSIS installer).
-          draft: false
-          prerelease: true
-          files: dist/*
+      - name: Minify UI
+        shell: bash
+        run: ./scripts/build-ui.sh
+
+      - name: Install tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
+
+      # TAURI_SIGNING_PRIVATE_KEY is required (signs update artifacts).
+      # Apple/Windows signing is optional: without the secrets the build still succeeds
+      # but is unsigned (Gatekeeper / SmartScreen will warn).
+      - name: Build and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tauriScript: cargo tauri
+          args: --target ${{ matrix.target }} --config src-tauri/tauri.release.conf.json
+          tagName: ${{ github.ref_name }}
+          releaseName: ZySens Autocare ${{ github.ref_name }}
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true

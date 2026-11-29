@@ -24,6 +24,9 @@
   --amber-glow: rgba(245, 158, 11, 0.25);
   --rose: #f43f5e;
   --rose-glow: rgba(244, 63, 94, 0.3);
+  --ok: var(--emerald);
+  --watch: var(--amber);
+  --service: var(--rose);
 
   --radius-sm: 8px;
   --radius-md: 12px;

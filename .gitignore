@@ -1,16 +1,21 @@
-# Build targets
 target/
-src-tauri/target/
-src-tauri/gen/schemas/
-
-# Node / Caches
-node_modules/
 dist/
+node_modules/
 .npm-cache/
-
-# Agent / Tooling / IDE
+src-tauri/gen/
+.DS_Store
+Thumbs.db
+*.log
 .claude/
 .codegraph/
 .projectmem/
-.DS_Store
-*.log
+.remember/
+.env
+.env.*
+*.p12
+*.pfx
+*.pem
+*.key
+*.jks
+*.keystore
+.tauri/

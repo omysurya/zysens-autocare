@@ -43,7 +43,7 @@
             <span id="rate-text">0.0 Hz</span>
           </span>
           <button id="version-btn" class="pill" title="Periksa Pembaruan" style="cursor: pointer; font-size: 11px; padding: 4px 8px; border: 1px solid rgba(148,163,184,0.15); background: transparent; color: var(--text-muted)">
-            v1.0.0-beta
+            v1.0.0
           </button>
           <button id="lang-btn" class="btn icon-text-btn" title="Ganti Bahasa">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -72,7 +72,7 @@
           </div>
           <div id="update-notes" class="update-notes"></div>
           <div class="update-actions">
-            <a id="update-download-btn" class="btn primary glow" target="_blank" rel="noopener">Unduh Pembaruan</a>
+            <button id="update-download-btn" class="btn primary glow">Pasang &amp; Mulai Ulang</button>
             <button id="update-dismiss-btn" class="btn">Tutup</button>
           </div>
         </div>
@@ -429,7 +429,7 @@
           <div class="card glass-card">
             <div class="card-head">
               <h2 data-i18n="sensor.analysis">Analisis kondisi komponen</h2>
-              <span class="badge ok">AI DIAGNOSIS</span>
+              <span class="badge ok" data-i18n="sensor.analysisBadge">ANALISIS SENSOR</span>
             </div>
             <div id="analysis-list" class="analysis-list"></div>
           </div>

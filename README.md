@@ -142,8 +142,9 @@ Silakan baca dokumentasi teknis lengkap mengenai arsitektur sistem, protokol kom
 
 ZySens Autocare gratis. Jika aplikasi ini bermanfaat, Anda bisa mendukung pengembangannya lewat tombol **Donasi** di dalam aplikasi, atau langsung melalui:
 
-- [PayPal](https://www.paypal.com/donate/?business=moelyhana%40gmail.com&currency_code=USD)
-- [GitHub Sponsors](https://github.com/sponsors/omysurya)
+- **Indonesia:** [Saweria](https://saweria.co/omysurya)
+- **Di luar Indonesia:** [PayPal](https://www.paypal.com/donate/?business=moelyhana%40gmail.com&currency_code=USD)
+- **Semua wilayah:** [GitHub Sponsors](https://github.com/sponsors/omysurya)
 
 ---
 

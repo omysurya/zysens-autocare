@@ -237,13 +237,14 @@ function engineName() {
     return profile.engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
-    $("#brand-sub").textContent = profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
+    // Vehicle/engine details only make sense while an adapter is connected.
+    $("#brand-sub").textContent = info && profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
     $("#empty-desc").textContent = tr("empty.desc");
     $("#vehicle-heading").textContent = profile.year
         ? tr("vehicle.heading", { vehicle: vehicleName(), year: profile.year })
         : vehicleName();
     $("#vehicle-sub").textContent = tr("vehicle.sub", { engine: engineName() });
-    const title = `${tr("app.title")} · ${vehicleName()}`;
+    const title = info ? `${tr("app.title")} · ${vehicleName()}` : tr("app.title");
     void setWindowTitle(title);
     gauge.setValue(values.get("0C") ?? null);
 }
@@ -445,6 +446,7 @@ function resetConnectionUi() {
     renderMil();
     resetDtcLists();
     renderEcuHealthOffline();
+    applyDynamicLabels();
 }
 function renderEcuHealthOffline() {
     $("#ecu-score-val").textContent = "--";
@@ -503,6 +505,7 @@ function onConnected(result) {
     renderMeta();
     renderMil();
     resetDtcLists();
+    applyDynamicLabels();
     if (result.ecuOnline) {
         startPolling();
     }

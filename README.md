@@ -51,6 +51,25 @@ Aplikasi ini beroperasi dengan prinsip *Read-Only* (hanya membaca data). ZySens 
 | **Kartu Pengenal Kendaraan Otomatis** | Mengenali nomor rangka (VIN), tipe mesin, dan tahun pembuatan kendaraan secara otomatis. |
 | **Ekspor Laporan Servis (Excel/PDF/TXT)** | Simpan catatan riwayat kesehatan mobil ke dalam file Excel untuk ditunjukkan kepada mekanik bengkel langganan Anda. |
 | **Dukungan Dua Bahasa (ID / EN)** | Antarmuka interaktif yang dapat dialihkan secara instan antara Bahasa Indonesia dan Bahasa Inggris. |
+| **Pembaruan Otomatis** | Aplikasi memberi tahu saat ada versi baru dan memasangnya dengan satu klik. |
+
+---
+
+## Unduh Aplikasi
+
+Unduh versi terbaru di halaman **[Releases](https://github.com/omysurya/zysens-autocare/releases/latest)**:
+
+| Perangkat | Berkas |
+| --- | --- |
+| Mac (Apple Silicon & Intel) | `.dmg` |
+| Windows | `.exe` (installer) |
+| Linux | `.AppImage` atau `.deb` |
+
+Aplikasi memeriksa versi terbaru secara otomatis dan bisa memasang pembaruan dengan satu klik.
+
+> **Catatan pemasangan:** rilis ini belum memakai tanda tangan pengembang berbayar, jadi sistem mungkin menampilkan peringatan saat pertama dibuka.
+> - **Mac:** klik kanan aplikasi, pilih **Buka**, lalu konfirmasi **Buka**.
+> - **Windows:** pada layar SmartScreen, klik **Informasi lebih lanjut**, lalu **Tetap jalankan**.
 
 ---
 
@@ -103,6 +122,15 @@ Silakan baca dokumentasi teknis lengkap mengenai arsitektur sistem, protokol kom
 
 ---
 
+## Dukung Pengembangan
+
+ZySens Autocare gratis. Jika aplikasi ini bermanfaat, Anda bisa mendukung pengembangannya lewat tombol **Donasi** di dalam aplikasi, atau langsung melalui:
+
+- [PayPal](https://www.paypal.com/donate/?business=moelyhana%40gmail.com&currency_code=USD)
+- [GitHub Sponsors](https://github.com/sponsors/omysurya)
+
+---
+
 ## Privasi & Keamanan Data
 
-Privasi Anda terjamin sepenuhnya. ZySens Autocare memproses seluruh data diagnostik secara lokal pada perangkat Anda. Aplikasi ini tidak mengirimkan data kendaraan, riwayat perjalanan, atau informasi nomor rangka (VIN) ke server internet mana pun.
+Privasi Anda terjamin sepenuhnya. ZySens Autocare memproses seluruh data diagnostik secara lokal pada perangkat Anda. Aplikasi ini tidak mengirimkan data kendaraan, riwayat perjalanan, atau informasi nomor rangka (VIN) ke server internet mana pun. Satu-satunya koneksi internet adalah pengecekan dan pengunduhan pembaruan dari GitHub Releases (`github.com`). Paket pembaruan diverifikasi dengan tanda tangan digital sebelum dipasang, dan tidak ada data pengguna atau kendaraan yang dikirim.

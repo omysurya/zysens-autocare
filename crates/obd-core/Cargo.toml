@@ -1,0 +1,12 @@
+[package]
+name = "obd-core"
+version = "0.1.0"
+edition = "2021"
+description = "Reusable ELM327 / OBD-II core for ZySens Autocare"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+serialport = "4"

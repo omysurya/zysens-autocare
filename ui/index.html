@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#070a0e" />
+    <title>ZySens Autocare</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge">
+            <svg class="brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2.5" />
+              <path d="M10 32C10 24.268 16.268 18 24 18C31.732 18 38 24.268 38 32" stroke="url(#brandGrad)" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M34 20L37 17" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="24" cy="32" r="3.5" fill="#f8fafc" />
+              <line x1="24" y1="32" x2="31" y2="23" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" />
+              <defs>
+                <linearGradient id="brandGrad" x1="10" y1="32" x2="38" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#00f2fe" />
+                  <stop offset="0.6" stop-color="#38bdf8" />
+                  <stop offset="1" stop-color="#f43f5e" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">
+              <strong>ZYSENS</strong>
+              <span class="brand-tag">PRO</span>
+            </div>
+            <span id="brand-sub" class="brand-sub">OBD-II</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="telemetry-rate" class="pill rate-pill hidden" title="Frekuensi Polling Telemetri">
+            <span class="rate-dot"></span>
+            <span id="rate-text">0.0 Hz</span>
+          </span>
+          <button id="lang-btn" class="btn icon-text-btn" title="Ganti Bahasa">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span id="lang-label">EN</span>
+          </button>
+          <span id="status-pill" class="pill offline">
+            <i class="status-indicator"></i>
+            <span id="status-text">Terputus</span>
+          </span>
+          <button id="connect-btn" class="btn primary glow" data-i18n="btn.connect">
+            Hubungkan
+          </button>
+        </div>
+      </header>
+
+      <!-- NAVIGATION TABS -->
+      <nav class="tabs" aria-label="Navigasi Utama">
+        <button class="tab active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4M4.93 4.93l2.83 2.83M2 12h4M4.93 19.07l2.83-2.83M12 22v-4M19.07 19.07l-2.83-2.83M22 12h-4M19.07 4.93l-2.83 2.83" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+          <span data-i18n="tab.dashboard">Dashboard</span>
+        </button>
+        <button class="tab" data-view="diagnostics">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+          </svg>
+          <span data-i18n="tab.diagnostics">Diagnostik</span>
+        </button>
+        <button class="tab" data-view="vehicle">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+            <circle cx="7" cy="17" r="2" />
+            <path d="M9 17h6" />
+            <circle cx="17" cy="17" r="2" />
+          </svg>
+          <span data-i18n="tab.vehicle">Kendaraan</span>
+        </button>
+        <button class="tab" data-view="sensors">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+          </svg>
+          <span data-i18n="tab.sensors">Sensor</span>
+        </button>
+      </nav>
+
+      <!-- CONTENT SECTIONS -->
+      <main class="content">
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view">
+          <!-- Empty State -->
+          <div id="empty-state" class="empty card glass-card">
+            <div class="empty-icon-wrapper">
+              <div class="empty-icon-ring"></div>
+              <div class="empty-icon">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                </svg>
+              </div>
+            </div>
+            <h1 data-i18n="empty.title">Belum terhubung</h1>
+            <p id="empty-desc" data-i18n="empty.desc">Hubungkan adapter ELM327 untuk membaca ECU.</p>
+            <div class="empty-actions">
+              <button id="empty-connect" class="btn primary glow" data-i18n="empty.action">Hubungkan adapter</button>
+            </div>
+            <p class="hint" data-i18n="empty.hint">Tanpa mobil? Coba mode demo di layar koneksi.</p>
+          </div>
+
+          <!-- Active Dashboard Content -->
+          <div id="dashboard-content" class="hidden">
+            <!-- ECU Offline Warning Banner -->
+            <div id="ecu-offline" class="notice alert-warning hidden">
+              <div class="notice-body">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="notice-icon">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <div>
+                  <strong data-i18n="banner.title">ECU belum merespons</strong>
+                  <span data-i18n="banner.desc">Adapter terhubung. Nyalakan kontak (ignition ON) lalu coba lagi.</span>
+                </div>
+              </div>
+              <button id="ecu-retry" class="btn small" data-i18n="btn.retry">Coba lagi</button>
+            </div>
+
+            <!-- Hero Section: RPM Gauge + Digital Cluster -->
+            <div class="hero">
+              <div class="card gauge-card glass-card">
+                <div class="gauge-header">
+                  <span class="sub-label">TACHOMETER</span>
+                  <span class="gauge-chip">7000 REDLINE</span>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="rpm-gauge" width="340" height="340"></canvas>
+                </div>
+              </div>
+
+              <div class="hero-side">
+                <div class="card speed-card glass-card">
+                  <div class="speed-head">
+                    <span class="label" data-i18n="label.speed">Kecepatan</span>
+                    <span class="badge ok">LIVE</span>
+                  </div>
+                  <div class="speed-value">
+                    <span id="speed-value">--</span>
+                    <span class="unit">km/h</span>
+                  </div>
+                  <div class="speed-bar">
+                    <i id="speed-bar-fill"></i>
+                  </div>
+                </div>
+
+                <div class="mini-grid">
+                  <div class="card mini glass-card" data-pid="05">
+                    <div class="mini-head">
+                      <span class="label" data-i18n="label.coolant">Coolant</span>
+                      <i class="metric-icon coolant-icon"></i>
+                    </div>
+                    <strong><span data-value>--</span><span class="unit">°C</span></strong>
+                  </div>
+                  <div class="card mini glass-card" data-pid="42">
+                    <div class="mini-head">
+                      <span class="label" data-i18n="label.battery">Aki</span>
+                      <i class="metric-icon battery-icon"></i>
+                    </div>
+                    <strong><span data-value>--</span><span class="unit">V</span></strong>
+                  </div>
+                  <div class="card mini glass-card" data-pid="04">
+                    <div class="mini-head">
+                      <span class="label" data-i18n="label.load">Beban mesin</span>
+                      <i class="metric-icon load-icon"></i>
+                    </div>
+                    <strong><span data-value>--</span><span class="unit">%</span></strong>
+                  </div>
+                  <div class="card mini glass-card" data-pid="11">
+                    <div class="mini-head">
+                      <span class="label" data-i18n="label.throttle">Throttle</span>
+                      <i class="metric-icon throttle-icon"></i>
+                    </div>
+                    <strong><span data-value>--</span><span class="unit">%</span></strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-time Chart Card -->
+            <div class="card chart-card glass-card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2 data-i18n="chart.title">RPM &amp; kecepatan</h2>
+                  <span class="chart-window-tag">120 samples window</span>
+                </div>
+                <div class="legend">
+                  <span class="legend-item"><i class="dot rpm"></i>RPM</span>
+                  <span class="legend-item"><i class="dot speed"></i>km/h</span>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap">
+                <canvas id="history-chart" height="175"></canvas>
+              </div>
+            </div>
+
+            <!-- Live Engine Data (PID Grid) -->
+            <div class="card engine-data-card glass-card">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2 data-i18n="data.engine">Data mesin</h2>
+                  <span id="supported-count" class="badge neutral"></span>
+                </div>
+              </div>
+              <div id="pid-grid" class="pid-grid"></div>
+            </div>
+
+            <!-- Hardware Telemetry Strip -->
+            <div id="meta-strip" class="meta-strip"></div>
+          </div>
+        </section>
+
+        <!-- VIEW: DIAGNOSTICS -->
+        <section id="view-diagnostics" class="view hidden">
+          <div class="card mil-card glass-card">
+            <div class="mil-info">
+              <span class="label" data-i18n="diag.mil">MIL / Check Engine</span>
+              <div id="mil-status" class="mil">--</div>
+              <p id="mil-detail" class="muted" data-i18n="diag.desc">Hubungkan adapter untuk membaca status.</p>
+            </div>
+            <div class="actions">
+              <button id="read-dtc" class="btn glow" data-i18n="btn.readDtcs">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                  <path d="M16 21h5v-5" />
+                </svg>
+                Baca DTC
+              </button>
+              <button id="clear-dtc" class="btn danger" data-i18n="btn.clearDtcs">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+                Hapus DTC
+              </button>
+            </div>
+          </div>
+
+          <div class="dtc-lists">
+            <div class="card glass-card">
+              <div class="card-head">
+                <h2><span data-i18n="diag.stored">Stored</span></h2>
+                <span id="dtc-stored-count" class="count">0</span>
+              </div>
+              <div id="dtc-stored" class="dtc-list empty-list">Belum dibaca</div>
+            </div>
+            <div class="card glass-card">
+              <div class="card-head">
+                <h2><span data-i18n="diag.pending">Pending</span></h2>
+                <span id="dtc-pending-count" class="count">0</span>
+              </div>
+              <div id="dtc-pending" class="dtc-list empty-list">Belum dibaca</div>
+            </div>
+            <div class="card glass-card">
+              <div class="card-head">
+                <h2><span data-i18n="diag.permanent">Permanent</span></h2>
+                <span id="dtc-permanent-count" class="count">0</span>
+              </div>
+              <div id="dtc-permanent" class="dtc-list empty-list">Belum dibaca</div>
+            </div>
+          </div>
+
+          <div class="notice alert-info">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="notice-icon">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span class="hint-text" data-i18n="diag.hint">
+              Hapus DTC tidak memperbaiki kerusakan. Perbaiki penyebabnya dulu, lalu uji ulang.
+            </span>
+          </div>
+        </section>
+
+        <!-- VIEW: VEHICLE -->
+        <section id="view-vehicle" class="view hidden">
+          <div class="card glass-card">
+            <div class="vehicle-card-head">
+              <div>
+                <h2 id="vehicle-heading" data-i18n="vehicle.heading">Kendaraan</h2>
+                <p id="vehicle-sub" class="muted" data-i18n="vehicle.sub">Mesin OBD-II standar</p>
+              </div>
+              <span class="badge ok">IDENTIFIKASI ECU</span>
+            </div>
+            <dl id="vehicle-info" class="info-grid"></dl>
+          </div>
+
+          <div class="card glass-card">
+            <div class="vehicle-card-head">
+              <div>
+                <h2 data-i18n="vehicle.ecuHealth">Penilaian Mandiri Kesehatan ECU & Sistem</h2>
+                <p class="muted" data-i18n="vehicle.ecuHealthDesc">Status integritas rel tegangan, memori DTC, rel komunikasi, dan keselamatan read-only.</p>
+              </div>
+              <span id="ecu-health-badge" class="badge ok">SISTEM NORMAL</span>
+            </div>
+
+            <div class="ecu-health-score-container">
+              <div>
+                <span class="label" data-i18n="vehicle.healthScore">SKOR KESEHATAN SISTEM</span>
+                <div id="ecu-score-val" class="ecu-score-num">100%</div>
+              </div>
+              <div class="ecu-score-bar-bg">
+                <div id="ecu-score-fill" class="ecu-score-bar-fill" style="width: 100%"></div>
+              </div>
+              <div style="text-align: right">
+                <span class="label" data-i18n="vehicle.damageIndex">INDEKS KERUSAKAN</span>
+                <div id="ecu-damage-val" style="font-weight: 700; font-size: 16px; color: var(--text-muted)">0%</div>
+              </div>
+            </div>
+
+            <div id="ecu-health-grid" class="ecu-health-grid"></div>
+
+            <div id="ecu-anomaly-container" class="anomaly-box clean">
+              <div class="anomaly-title" id="ecu-anomaly-title" data-i18n="vehicle.anomalyTitle">Pemeriksaan Anomali Sensor</div>
+              <p id="ecu-anomaly-desc" class="muted" data-i18n="vehicle.anomalyClean">Seluruh parameter sensor rasional. Tidak terdeteksi anomali sinyal atau korelasi menyimpang.</p>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-head">
+              <div>
+                <h2 data-i18n="vehicle.profile">Profil kendaraan</h2>
+                <p class="muted" data-i18n="vehicle.vinHint">Pilih merk/tipe/tahun atau masukkan VIN.</p>
+              </div>
+            </div>
+            <div class="form-grid profile-grid">
+              <label><span data-i18n="vehicle.brand">Merk</span><select id="vehicle-brand"></select></label>
+              <label><span data-i18n="vehicle.model">Tipe</span><select id="vehicle-model"></select></label>
+              <label><span data-i18n="vehicle.year">Tahun</span><select id="vehicle-year"></select></label>
+              <label><span data-i18n="vehicle.engine">Mesin / Engine</span><input id="vehicle-engine" data-i18n-placeholder="vehicle.enginePlaceholder" placeholder="kode mesin" maxlength="24" autocomplete="off" /></label>
+            </div>
+            <div class="vin-input-group">
+              <label class="vin-label"><span>VIN</span><input id="vehicle-vin" placeholder="17 karakter (nomor rangka)" maxlength="17" autocomplete="off" /></label>
+              <button id="vin-apply" class="btn" data-i18n="vehicle.applyVin">Baca VIN</button>
+            </div>
+            <p id="vehicle-hint" class="hint"></p>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-head">
+              <h2 data-i18n="vehicle.supported">PID didukung ECU</h2>
+              <span id="supported-pid-count" class="badge neutral"></span>
+            </div>
+            <div id="supported-pids" class="chips"></div>
+          </div>
+
+          <div class="card glass-card">
+            <h2 data-i18n="vehicle.export">Ekspor detail ECU</h2>
+            <p class="muted" data-i18n="vehicle.exportHint">Simpan identitas ECU, PID, dan DTC ke file.</p>
+            <div class="form-grid export-grid">
+              <label>
+                <span>Format</span>
+                <select id="export-format">
+                  <option value="txt">TXT (Teks Terformat)</option>
+                  <option value="csv">CSV (Spreadsheet Tabular)</option>
+                  <option value="xlsx">XLSX (Microsoft Excel)</option>
+                </select>
+              </label>
+              <button id="export-btn" class="btn primary glow" data-i18n="btn.export">Ekspor</button>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <h2 data-i18n="vehicle.notes">Catatan adapter</h2>
+            <p class="muted" data-i18n="vehicle.noteText">
+              ELM327 “mini” Bluetooth biasanya memakai Bluetooth Classic (SPP). Di Android dan desktop,
+              pairing dilakukan di OS lalu pilih port serial. iPad/iOS tidak mengizinkan SPP, jadi
+              gunakan adapter BLE 4.0 atau ELM327 Wi-Fi. Aplikasi ini mendukung BLE, Wi-Fi TCP, dan
+              serial desktop.
+            </p>
+          </div>
+        </section>
+
+        <!-- VIEW: SENSORS -->
+        <section id="view-sensors" class="view hidden">
+          <div class="card glass-card">
+            <div class="card-head sensor-head">
+              <div>
+                <h2 data-i18n="sensor.title">Status semua sensor</h2>
+                <span id="sensor-count" class="muted"></span>
+              </div>
+              <div class="sensor-search-box">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input id="sensor-search" type="search" placeholder="Cari sensor / PID..." autocomplete="off" />
+              </div>
+            </div>
+            <div id="sensor-grid" class="pid-grid"></div>
+            <p id="sensor-empty" class="muted hidden" data-i18n="sensor.none">Belum ada data sensor.</p>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-head">
+              <h2 data-i18n="sensor.analysis">Analisis kondisi komponen</h2>
+              <span class="badge ok">AI DIAGNOSIS</span>
+            </div>
+            <div id="analysis-list" class="analysis-list"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- CONNECTION MODAL / SHEET -->
+      <div id="connect-sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-backdrop" data-close></div>
+        <div class="sheet-panel">
+          <div class="sheet-head">
+            <div class="sheet-head-title">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
+                <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                <line x1="6" y1="6" x2="6.01" y2="6" />
+                <line x1="6" y1="18" x2="6.01" y2="18" />
+              </svg>
+              <h2 id="sheet-title" data-i18n="sheet.title">Hubungkan adapter</h2>
+            </div>
+            <button class="icon-btn" data-close aria-label="Tutup">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="segmented" id="transport-tabs">
+            <button class="active" data-transport="ble" data-i18n="sheet.ble">Bluetooth</button>
+            <button data-transport="wifi" data-i18n="sheet.wifi">Wi-Fi</button>
+            <button data-transport="serial" data-i18n="sheet.serial">Serial</button>
+            <button data-transport="demo" data-i18n="sheet.demo">Demo</button>
+          </div>
+
+          <div id="transport-ble" class="transport-panel">
+            <p class="hint" data-i18n="sheet.bleHint">Cari ELM327 BLE 4.0 di sekitar.</p>
+            <button id="scan-btn" class="btn glow" data-i18n="btn.scan">Pindai adapter</button>
+            <div id="ble-list" class="device-list"></div>
+          </div>
+
+          <div id="transport-wifi" class="transport-panel hidden">
+            <div class="form-grid">
+              <label><span data-i18n="sheet.ip">IP adapter</span><input id="wifi-host" value="192.168.0.10" inputmode="decimal" autocomplete="off" /></label>
+              <label><span data-i18n="sheet.port">Port</span><input id="wifi-port" value="35000" inputmode="numeric" /></label>
+            </div>
+            <button id="wifi-connect" class="btn primary glow" data-i18n="btn.connect">Hubungkan</button>
+            <p class="hint" data-i18n="sheet.wifiHint">Sambungkan perangkat ke Wi-Fi ELM327 dulu.</p>
+          </div>
+
+          <div id="transport-serial" class="transport-panel hidden">
+            <label><span data-i18n="sheet.path">Port</span><input id="serial-path" placeholder="/dev/cu.ELM327-… atau COM3" autocomplete="off" /></label>
+            <div class="form-grid">
+              <label><span data-i18n="sheet.baud">Baud</span>
+                <select id="serial-baud">
+                  <option value="38400">38400</option>
+                  <option value="9600">9600</option>
+                  <option value="57600">57600</option>
+                  <option value="115200">115200</option>
+                </select>
+              </label>
+              <button id="serial-refresh" class="btn" data-i18n="btn.refreshPorts">Daftar port</button>
+            </div>
+            <div id="serial-list" class="device-list"></div>
+            <div class="serial-actions">
+              <button id="serial-detect" class="btn" data-i18n="btn.detect">Deteksi otomatis</button>
+              <button id="serial-connect" class="btn primary glow" data-i18n="btn.connect">Hubungkan</button>
+            </div>
+            <p class="hint" data-i18n="sheet.serialHint">Bluetooth Classic: pairing di OS dulu.</p>
+          </div>
+
+          <div id="transport-demo" class="transport-panel hidden">
+            <p class="muted" data-i18n="sheet.demoHint">Mode demo menampilkan data ECU simulasi.</p>
+            <button id="demo-connect" class="btn primary glow" data-i18n="btn.startDemo">Mulai demo</button>
+          </div>
+
+          <div id="connect-status" class="connect-status hidden"></div>
+        </div>
+      </div>
+
+      <!-- TOAST NOTIFICATION -->
+      <div id="toast" class="toast hidden" role="status"></div>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

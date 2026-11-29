@@ -1,0 +1,16 @@
+# Build targets
+target/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Node / Caches
+node_modules/
+dist/
+.npm-cache/
+
+# Agent / Tooling / IDE
+.claude/
+.codegraph/
+.projectmem/
+.DS_Store
+*.log

@@ -6,6 +6,22 @@ ZySens Autocare adalah aplikasi modern yang mengubah laptop atau tablet Anda men
 
 ---
 
+## Tampilan Aplikasi
+
+**Dashboard**: tachometer, kecepatan, suhu mesin, tegangan aki, dan grafik RPM secara langsung.
+
+![Dashboard ZySens Autocare](assets/dashboard.png)
+
+**Kendaraan**: identitas kendaraan dan penilaian kesehatan ECU.
+
+![Halaman Kendaraan ZySens Autocare](assets/vehicle.png)
+
+**Sensor**: status seluruh sensor yang didukung kendaraan.
+
+![Halaman Sensor ZySens Autocare](assets/sensors.png)
+
+---
+
 ## Mengapa Memilih ZySens Autocare?
 
 Bagi sebagian besar pemilik kendaraan, lampu indikator mesin (*Check Engine*) sering kali membingungkan dan menimbulkan kekhawatiran biaya perbaikan yang mahal. ZySens Autocare hadir memberikan transparansi penuh atas kondisi kendaraan Anda melalui tiga nilai utama:

@@ -437,6 +437,16 @@ const DTC_ADVICE = {
   P0700: both("Permintaan lampu MIL dari modul transmisi (TCM). Baca kode transmisi.", "Transmission control system malfunction. Read TCM transmission DTC codes."),
   U0100: both("Hilang komunikasi dengan ECU Mesin (ECM/PCM). Periksa sekring utama dan bus CAN.", "Lost communication with ECM/PCM. Check main power relay, fuses and CAN lines."),
   U0101: both("Hilang komunikasi dengan Modul Transmisi (TCM).", "Lost communication with Transmission Control Module (TCM)."),
+  // Hybrid / EV high-voltage system
+  P0A0D: both("Interlock sistem tegangan tinggi (HV) terbuka. Periksa konektor dan service plug baterai HV.", "High-voltage system interlock circuit fault. Inspect HV connectors and service plug."),
+  P0A0F: both("Mesin gagal start pada sistem hybrid. Periksa mesin bensin, busi, dan sistem start hybrid.", "Engine failed to start (hybrid system). Inspect combustion engine, spark plugs and hybrid start system."),
+  P0A1F: both("Modul kontrol energi baterai malfungsi. Periksa ECU baterai HV.", "Battery energy control module fault. Inspect the HV battery ECU."),
+  P0A7F: both("Baterai hybrid menurun (deteriorasi). Uji kapasitas sel, rencanakan penggantian.", "Hybrid battery pack deterioration. Test cell capacity and plan for replacement."),
+  P0A80: both("Ganti baterai hybrid. Kapasitas atau tahanan sel sudah di luar batas.", "Replace hybrid battery pack. Cell capacity or resistance out of limits."),
+  P0A94: both("Kinerja konverter DC/DC bermasalah. Aki 12V bisa tidak terisi dari baterai HV.", "DC/DC converter performance fault. The 12V battery may not be charged from the HV battery."),
+  P0A9B: both("Sensor suhu baterai hybrid A malfungsi. Periksa sensor dan kipas pendingin baterai.", "Hybrid battery temperature sensor A fault. Inspect sensor and battery cooling fan."),
+  P0AA6: both("Isolasi tegangan tinggi bocor (isolation fault). Jangan sentuh kabel oranye, bawa ke bengkel hybrid.", "High-voltage isolation fault. Do not touch orange cables, take it to a hybrid specialist."),
+  P0AFA: both("Tegangan sistem baterai hybrid rendah. Periksa sel dan pengisian baterai HV.", "Hybrid battery system voltage low. Inspect HV battery cells and charging."),
   U0121: both("Hilang komunikasi dengan Modul Rem ABS / ESP. Periksa soket modul ABS.", "Lost communication with Anti-Lock Brake System (ABS) module. Check ABS connector."),
 };
 
@@ -668,7 +678,9 @@ export function detectAnomalies(values, context) {
 
   // 2. Cross-Sensor Plausibility & Implausible Correlation Checks
   // A. Mesin mati tapi kecepatan tinggi (Speed > 30 km/h, RPM == 0)
-  if (speed !== undefined && speed > 30 && rpm !== undefined && rpm === 0) {
+  // Hybrids and EVs drive with the combustion engine off, so 0 RPM is normal.
+  const electrified = context?.powertrain === "hybrid" || context?.powertrain === "ev";
+  if (!electrified && speed !== undefined && speed > 30 && rpm !== undefined && rpm === 0) {
     add(
       "0D",
       "correlation",

@@ -37,8 +37,9 @@ pub fn decode(pid: u8, data: &[u8]) -> Option<f64> {
         0x46 => a - 40.0,
         0x47 | 0x48 | 0x49 | 0x4A | 0x4B | 0x4C => a * 100.0 / 255.0,
         0x4D | 0x4E => word()?,
-        0x51 => word()? * 100.0 / 65535.0,
-        0x52 => word()? / 100.0,
+        // PID 51 is the fuel type enum (see `elm::fuel_type_label`), not a number.
+        0x52 => a * 100.0 / 255.0,
+        0x53 => word()? / 200.0,
         0x59 => word()? * 10.0,
         0x5A | 0x5B => a * 100.0 / 255.0,
         0x5C => a - 40.0,
@@ -109,6 +110,13 @@ mod tests {
         close(decode(0x24, &[0x80, 0x00, 0x00, 0x00]), 1.00002);
         close(decode(0x59, &[0x03, 0xE8]), 10_000.0);
         assert_eq!(decode(0x24, &[0x80]), None);
+    }
+
+    #[test]
+    fn decodes_ethanol_and_evap() {
+        close(decode(0x52, &[0xFF]), 100.0);
+        close(decode(0x53, &[0x03, 0xE8]), 5.0);
+        assert_eq!(decode(0x51, &[0x08]), None);
     }
 
     #[test]

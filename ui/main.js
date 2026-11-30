@@ -897,6 +897,7 @@ function renderVehicle() {
         [tr("vehicle.vin"), info.vin ?? tr("vehicle.notAvailable")],
         [tr("vehicle.protocol"), info.protocol || "—"],
         [tr("vehicle.obdStandard"), info.obdStandard ?? "—"],
+        [tr("vehicle.powertrain"), powertrainText(info)],
         [tr("vehicle.adapter"), `${info.elmVersion || "ELM327"} · ${info.mode}`],
         [tr("vehicle.target"), info.target],
         [tr("vehicle.voltage"), info.voltage == null ? "—" : `${info.voltage.toFixed(2)} V`],
@@ -944,6 +945,7 @@ function renderVehicle() {
         map: values.get("0B"),
         maf: values.get("10"),
         motor: activeType() === "motor",
+        powertrain: info?.powertrain,
     });
 
     const scoreVal = $("#ecu-score-val");
@@ -1502,6 +1504,13 @@ function applyVinFromEcu(vin) {
     applyDynamicLabels();
     renderVehicle();
 }
+function powertrainText(source) {
+    if (!source?.powertrain) {
+        return "—";
+    }
+    const label = tr(`powertrain.${source.powertrain}`);
+    return source.fuelType ? `${label} · ${source.fuelType}` : label;
+}
 function freezeRows() {
     const rows = [];
     if (freezeFrame?.dtc) {
@@ -1582,6 +1591,7 @@ function buildExportPayload(report) {
             [tr("vehicle.vin"), source?.vin || "—"],
             [tr("vehicle.calibration"), source?.calibrationId || "—"],
             [tr("vehicle.obdStandard"), source?.obdStandard || "—"],
+            [tr("vehicle.powertrain"), powertrainText(source)],
             [tr("vehicle.pidCount"), String(supported.size)],
             ["MIL", source?.mil ? tr("diag.on") : tr("diag.off")],
             ["DTC", String(source?.dtcCount ?? 0)],

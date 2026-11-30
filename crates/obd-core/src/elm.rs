@@ -38,6 +38,11 @@ pub struct ConnectionInfo {
     pub calibration_id: Option<String>,
     /// Emissions standard the ECU reports (Mode 01 PID 1C), e.g. `JOBD`.
     pub obd_standard: Option<String>,
+    /// Fuel type the ECU reports (Mode 01 PID 51), e.g. `Hybrid gasoline`.
+    pub fuel_type: Option<String>,
+    /// `ice`, `hybrid` (HEV / PHEV) or `ev`. Drives analysis rules that
+    /// assume the combustion engine is always running.
+    pub powertrain: String,
     pub supported: Vec<String>,
     pub mil: bool,
     pub dtc_count: u8,
@@ -70,6 +75,7 @@ pub struct Elm327 {
     vin: Option<String>,
     calibration_id: Option<String>,
     obd_standard: Option<String>,
+    fuel_type: Option<u8>,
     /// True when the protocol is chosen by the adapter (`ATSP0`).
     auto_protocol: bool,
     supported: Vec<u8>,
@@ -108,6 +114,7 @@ impl Elm327 {
             vin: None,
             calibration_id: None,
             obd_standard: None,
+            fuel_type: None,
             auto_protocol: chosen == '0',
             supported: Vec::new(),
             mil: false,
@@ -154,6 +161,7 @@ impl Elm327 {
         self.vin = None;
         self.calibration_id = None;
         self.obd_standard = None;
+        self.fuel_type = None;
         self.mil = false;
         self.dtc_count = 0;
         self.ecu_online = false;
@@ -194,6 +202,13 @@ impl Elm327 {
             .and_then(|data| data.first().copied())
             .and_then(obd_standard_label)
             .map(str::to_string);
+
+        // Fuel type tells petrol / diesel from hybrid and electric vehicles.
+        self.fuel_type = self
+            .send_timeout("0151", Duration::from_secs(3))
+            .ok()
+            .and_then(|text| extract_data(&text, 0x41, 0x51))
+            .and_then(|data| data.first().copied());
 
         self.vin = self
             .send_timeout("0902", Duration::from_secs(6))
@@ -263,6 +278,8 @@ impl Elm327 {
             vin: self.vin.clone(),
             calibration_id: self.calibration_id.clone(),
             obd_standard: self.obd_standard.clone(),
+            fuel_type: self.fuel_type.and_then(fuel_type_label).map(str::to_string),
+            powertrain: powertrain(self.fuel_type, &self.supported).to_string(),
             supported: self
                 .supported
                 .iter()
@@ -526,6 +543,47 @@ fn obd_standard_label(code: u8) -> Option<&'static str> {
     })
 }
 
+/// SAE J1979 PID 51 values.
+fn fuel_type_label(code: u8) -> Option<&'static str> {
+    Some(match code {
+        1 => "Gasoline",
+        2 => "Methanol",
+        3 => "Ethanol",
+        4 => "Diesel",
+        5 => "LPG",
+        6 => "CNG",
+        7 => "Propane",
+        8 => "Electric",
+        9 => "Bifuel gasoline",
+        10 => "Bifuel methanol",
+        11 => "Bifuel ethanol",
+        12 => "Bifuel LPG",
+        13 => "Bifuel CNG",
+        14 => "Bifuel propane",
+        15 => "Bifuel electricity",
+        16 => "Bifuel electric + combustion",
+        17 => "Hybrid gasoline",
+        18 => "Hybrid ethanol",
+        19 => "Hybrid diesel",
+        20 => "Hybrid electric",
+        21 => "Hybrid electric + combustion",
+        22 => "Hybrid regenerative",
+        23 => "Bifuel diesel",
+        _ => return None,
+    })
+}
+
+/// Many hybrids and EVs report PID 5B (hybrid battery life) even when PID 51
+/// is missing, so that also marks an electrified vehicle.
+fn powertrain(fuel_type: Option<u8>, supported: &[u8]) -> &'static str {
+    match fuel_type {
+        Some(8) => "ev",
+        Some(16..=22) => "hybrid",
+        _ if supported.contains(&0x5B) => "hybrid",
+        _ => "ice",
+    }
+}
+
 fn extract_vin(text: &str) -> Option<String> {
     let mut bytes = Vec::new();
     for line in response_lines(text) {
@@ -731,6 +789,21 @@ mod tests {
         let mut elm = Elm327::init(Box::new(mock()), "demo", "mock").unwrap();
         let frame = elm.read_freeze_frame().unwrap();
         assert!(frame.dtc.is_none() && frame.values.is_empty());
+    }
+
+    #[test]
+    fn detects_hybrid_and_ev() {
+        let mut transport = mock();
+        transport.set("0151", "41 51 15");
+        let elm = Elm327::init(Box::new(transport), "demo", "mock").unwrap();
+        let info = elm.info();
+        assert_eq!(info.powertrain, "hybrid");
+        assert_eq!(info.fuel_type.as_deref(), Some("Hybrid electric + combustion"));
+
+        assert_eq!(powertrain(Some(8), &[]), "ev");
+        assert_eq!(powertrain(None, &[0x0C, 0x5B]), "hybrid");
+        assert_eq!(powertrain(Some(1), &[0x0C]), "ice");
+        assert_eq!(powertrain(None, &[]), "ice");
     }
 
     #[test]

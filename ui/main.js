@@ -16,6 +16,7 @@ import {
   listSerialPorts,
   readDtcs,
   readMode06,
+  readFreezeFrame,
   readPids,
   refreshEcu,
   scanBle,
@@ -1060,10 +1061,33 @@ function resetDtcLists() {
     $("#dtc-stored-count").textContent = "0";
     $("#dtc-pending-count").textContent = "0";
     $("#dtc-permanent-count").textContent = "0";
-    ["#dtc-stored", "#dtc-pending", "#dtc-permanent"].forEach((selector) => {
+    ["#dtc-stored", "#dtc-pending", "#dtc-permanent", "#freeze-list"].forEach((selector) => {
         $(selector).classList.add("empty-list");
         $(selector).textContent = tr("diag.notRead");
     });
+    $("#freeze-dtc").textContent = "";
+}
+function renderFreezeFrame(frame) {
+    const list = $("#freeze-list");
+    list.innerHTML = "";
+    $("#freeze-dtc").textContent = frame?.dtc ?? "";
+    const rows = (frame?.values ?? []).filter((item) => PID_BY_ID.has(item.pid));
+    list.classList.toggle("empty-list", rows.length === 0 && !frame?.dtc);
+    if (rows.length === 0 && !frame?.dtc) {
+        list.textContent = tr("diag.noFreeze");
+        return;
+    }
+    for (const item of rows) {
+        const meta = PID_BY_ID.get(item.pid);
+        const row = document.createElement("div");
+        row.className = "dtc";
+        const value = document.createElement("code");
+        value.textContent = `${formatValue(meta, item.value)} ${meta.unit}`;
+        const label = document.createElement("p");
+        label.textContent = pidLabel(meta, lang);
+        row.append(value, label);
+        list.append(row);
+    }
 }
 function renderDtcList(selector, codes) {
     const list = $(selector);
@@ -1101,6 +1125,12 @@ async function refreshDtcs() {
         $("#dtc-stored-count").textContent = String(report.stored.length);
         $("#dtc-pending-count").textContent = String(report.pending.length);
         $("#dtc-permanent-count").textContent = String(report.permanent.length);
+        try {
+            renderFreezeFrame(report.stored.length > 0 ? await readFreezeFrame() : null);
+        }
+        catch {
+            renderFreezeFrame(null);
+        }
         info.dtcCount = report.stored.length;
         renderMil();
         renderAnalysis(sensorAssessments());

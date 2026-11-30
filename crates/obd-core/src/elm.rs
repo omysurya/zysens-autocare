@@ -45,6 +45,21 @@ pub struct ConnectionInfo {
     pub ecu_online: bool,
 }
 
+/// Snapshot the ECU stored when the first DTC was set (Mode 02, frame 0).
+#[derive(Debug, Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct FreezeFrame {
+    /// DTC that triggered the snapshot.
+    pub dtc: Option<String>,
+    pub values: Vec<FreezeValue>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct FreezeValue {
+    pub pid: String,
+    pub value: f64,
+}
+
 pub struct Elm327 {
     transport: Box<dyn Transport>,
     mode: String,
@@ -296,6 +311,41 @@ impl Elm327 {
         let text = self.send_timeout(&command, Duration::from_secs(3))?;
         check_adapter_error(&text)?;
         Ok(crate::dtc::parse(&text, mode + 0x40))
+    }
+
+    /// Freeze frame data (Mode 02). Empty when the ECU has none or does not
+    /// support Mode 02, as on many older K-line / J1850 vehicles.
+    pub fn read_freeze_frame(&mut self) -> Result<FreezeFrame, Error> {
+        let mut frame = FreezeFrame::default();
+
+        let text = self.send_timeout("020200", Duration::from_secs(3))?;
+        frame.dtc = extract_data(&text, 0x42, 0x02)
+            .and_then(|data| match data.as_slice() {
+                [_, hi, lo, ..] if [*hi, *lo] != [0, 0] => Some(crate::dtc::format_dtc(*hi, *lo)),
+                _ => None,
+            });
+
+        let text = self.send_timeout("020000", Duration::from_secs(3))?;
+        let Some(bitmap) = extract_data(&text, 0x42, 0x00).filter(|data| data.len() >= 5) else {
+            return Ok(frame);
+        };
+        for pid in pid::supported_from_bitmap(&bitmap[1..], 0x00) {
+            let command = format!("02{pid:02X}00");
+            let text = match self.send_timeout(&command, Duration::from_secs(3)) {
+                Ok(text) => text,
+                Err(Error::Io(err)) => return Err(Error::Io(err)),
+                Err(_) => continue,
+            };
+            let value = extract_data(&text, 0x42, pid)
+                .and_then(|data| pid::decode(pid, data.get(1..)?));
+            if let Some(value) = value.filter(|value| value.is_finite()) {
+                frame.values.push(FreezeValue {
+                    pid: format!("{pid:02X}"),
+                    value,
+                });
+            }
+        }
+        Ok(frame)
     }
 
     pub fn clear_dtcs(&mut self) -> Result<(), Error> {
@@ -659,6 +709,28 @@ mod tests {
         let elm =
             Elm327::init_with_protocol(Box::new(transport), "serial", "x", Some("4")).unwrap();
         assert!(!elm.ecu_online);
+    }
+
+    #[test]
+    fn reads_freeze_frame() {
+        let mut transport = mock();
+        transport.set("020200", "42 02 00 01 33");
+        transport.set("020000", "42 00 00 18 18 00 00");
+        transport.set("020500", "42 05 00 80");
+        transport.set("020C00", "42 0C 00 1A F8");
+        let mut elm = Elm327::init(Box::new(transport), "demo", "mock").unwrap();
+        let frame = elm.read_freeze_frame().unwrap();
+        assert_eq!(frame.dtc.as_deref(), Some("P0133"));
+        let pids: Vec<_> = frame.values.iter().map(|v| v.pid.as_str()).collect();
+        assert_eq!(pids, ["05", "0C"]);
+        assert_eq!(frame.values[0].value, 88.0);
+    }
+
+    #[test]
+    fn freeze_frame_empty_when_unsupported() {
+        let mut elm = Elm327::init(Box::new(mock()), "demo", "mock").unwrap();
+        let frame = elm.read_freeze_frame().unwrap();
+        assert!(frame.dtc.is_none() && frame.values.is_empty());
     }
 
     #[test]

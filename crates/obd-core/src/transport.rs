@@ -158,6 +158,8 @@ pub struct MockTransport {
     responses: std::collections::HashMap<String, String>,
     pending: std::collections::VecDeque<u8>,
     timeout: Duration,
+    /// `trigger command -> (command, response)` applied once the trigger is seen.
+    after: std::collections::HashMap<String, (String, String)>,
 }
 
 #[cfg(test)]
@@ -167,7 +169,14 @@ impl MockTransport {
             responses: responses.into_iter().collect(),
             pending: Default::default(),
             timeout: READ_POLL,
+            after: Default::default(),
         }
+    }
+
+    /// Change the answer to `command` after `trigger` has been sent.
+    pub fn set_after(&mut self, trigger: &str, command: &str, response: &str) {
+        self.after
+            .insert(trigger.to_string(), (command.to_string(), response.to_string()));
     }
 
     pub fn set(&mut self, command: &str, response: &str) {
@@ -180,6 +189,9 @@ impl MockTransport {
 impl Transport for MockTransport {
     fn write_all(&mut self, data: &[u8]) -> io::Result<()> {
         let command = String::from_utf8_lossy(data).trim().to_ascii_uppercase();
+        if let Some((target, answer)) = self.after.remove(&command) {
+            self.responses.insert(target, answer);
+        }
         let response = self
             .responses
             .get(&command)

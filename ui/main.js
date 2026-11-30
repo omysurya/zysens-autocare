@@ -892,6 +892,7 @@ function renderVehicle() {
     const rows = [
         [tr("vehicle.vin"), info.vin ?? tr("vehicle.notAvailable")],
         [tr("vehicle.protocol"), info.protocol || "—"],
+        [tr("vehicle.obdStandard"), info.obdStandard ?? "—"],
         [tr("vehicle.adapter"), `${info.elmVersion || "ELM327"} · ${info.mode}`],
         [tr("vehicle.target"), info.target],
         [tr("vehicle.voltage"), info.voltage == null ? "—" : `${info.voltage.toFixed(2)} V`],

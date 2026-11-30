@@ -440,7 +440,8 @@ fn protocol_label(raw: &str) -> String {
     label.to_string()
 }
 
-/// SAE J1979 PID 1C values 1-13. 10-13 are the Japanese JOBD variants.
+/// SAE J1979 PID 1C values. 6-9 and 12-13 include EOBD (Europe), 10-13 JOBD
+/// (Japan), 28-32 Brazil / Korea / India variants.
 fn obd_standard_label(code: u8) -> Option<&'static str> {
     Some(match code {
         1 => "OBD-II (CARB)",
@@ -456,6 +457,21 @@ fn obd_standard_label(code: u8) -> Option<&'static str> {
         11 => "JOBD + OBD-II",
         12 => "JOBD + EOBD",
         13 => "JOBD + EOBD + OBD-II",
+        17 => "EMD",
+        18 => "EMD+",
+        19 => "HD OBD-C",
+        20 => "HD OBD",
+        21 => "WWH-OBD",
+        23 => "HD EOBD-I",
+        24 => "HD EOBD-I N",
+        25 => "HD EOBD-II",
+        26 => "HD EOBD-II N",
+        28 => "OBDBr-1",
+        29 => "OBDBr-2",
+        30 => "KOBD",
+        31 => "IOBD I",
+        32 => "IOBD II",
+        33 => "HD EOBD-IV",
         _ => return None,
     })
 }
@@ -610,6 +626,8 @@ mod tests {
         let elm = Elm327::init(Box::new(transport), "demo", "mock").unwrap();
         assert_eq!(elm.obd_standard.as_deref(), Some("JOBD"));
         assert_eq!(obd_standard_label(13), Some("JOBD + EOBD + OBD-II"));
+        assert_eq!(obd_standard_label(6), Some("EOBD"));
+        assert_eq!(obd_standard_label(30), Some("KOBD"));
         assert_eq!(obd_standard_label(0), None);
     }
 

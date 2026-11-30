@@ -167,8 +167,10 @@ pub async fn read_dtcs(state: State<'_, AppState>) -> Result<DtcReport, String> 
             .as_mut()
             .ok_or_else(|| tr(&lang, "not_connected_ecu", &[]))?;
         let stored = elm.read_dtcs(0x03).map_err(|e| localize_error(&lang, e))?;
-        let pending = elm.read_dtcs(0x07).map_err(|e| localize_error(&lang, e))?;
-        let permanent = elm.read_dtcs(0x0A).map_err(|e| localize_error(&lang, e))?;
+        // Older ECUs (K-line, J1850, JOBD) often reject Mode 07 / 0A with `?`.
+        // Keep the stored codes instead of failing the whole report.
+        let pending = elm.read_dtcs(0x07).unwrap_or_default();
+        let permanent = elm.read_dtcs(0x0A).unwrap_or_default();
         Ok(DtcReport {
             stored,
             pending,

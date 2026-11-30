@@ -1680,3 +1680,92 @@ input:focus, select:focus {
 }
 
 
+
+/* SENSOR MOTION: icons animate with the reading (--v 0..1 set on the card) */
+.motion {
+  --dur: calc(2.8s - 2.4s * var(--v, 0));
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  color: var(--cyan);
+  flex: none;
+  transition: color 0.3s ease;
+}
+
+.motion svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+
+.motion .m-fill { fill: currentColor; stroke: none; }
+.motion .m-badge { fill: currentColor; stroke: none; font: 700 6.5px system-ui, sans-serif; text-anchor: end; }
+.motion * { transform-box: view-box; animation-play-state: paused; }
+.is-live .motion * { animation-play-state: running; }
+
+.pid > .motion { position: absolute; top: 9px; right: 10px; width: 24px; height: 24px; }
+.pid:has(> .motion) .pid-label { padding-right: 30px; }
+.pid.unavailable .motion { opacity: 0.45; }
+
+.mini.warn-amber .motion, .pid.st-watch .motion { color: var(--amber); }
+.mini.warn-red .motion, .pid.st-service .motion, .pid.st-replace .motion { color: var(--rose); }
+.pid.st-ok .motion { color: var(--emerald); }
+
+/* value-driven pose */
+.m-merc { transform: scaleY(calc(0.2 + 0.8 * var(--v, 0))); transition: transform 0.5s ease; }
+.m-lvlX { transform: scaleX(calc(0.12 + 0.88 * var(--v, 0))); transition: transform 0.5s ease; }
+.m-lvlY { transform: scaleY(calc(0.12 + 0.88 * var(--v, 0))); transition: transform 0.6s ease; }
+.m-needle { transform: rotate(calc(-90deg + 180deg * var(--v, 0))); transition: transform 0.5s ease; }
+.m-plate { transform: rotate(calc(90deg - 80deg * var(--v, 0))); transition: transform 0.4s ease; }
+.m-pedal { transform: rotate(calc(var(--v, 0) * -22deg)); transition: transform 0.3s ease; }
+.m-tilt { transform: rotate(calc((var(--v, 0.5) - 0.5) * 60deg)); transition: transform 0.5s ease; }
+.m-heat { opacity: calc(0.35 + 0.65 * var(--v, 0)); transition: opacity 0.5s ease; }
+
+/* motion primitives */
+.m-wobble { animation: m-wob 0.9s ease-in-out infinite alternate; }
+.m-sway { animation: m-sway 1.3s ease-in-out infinite alternate; }
+.m-slowsway { animation: m-slowsway 3.2s ease-in-out infinite alternate; }
+.m-bob { animation: m-bob var(--dur) ease-in-out infinite alternate; }
+.m-spin { animation: m-rot var(--dur) linear infinite; }
+.m-spin.m-slow { animation-duration: 9s; }
+.m-hand { transform-origin: 12px 13.5px; animation: m-rot 4s linear infinite; }
+.m-flow { stroke-dasharray: 4 3; animation: m-dash var(--dur) linear infinite; }
+.m-wave { stroke-dasharray: 5 3; animation: m-dash var(--dur) linear infinite; }
+.m-dash { stroke-dasharray: 3 3; animation: m-dash var(--dur) linear infinite reverse; }
+.m-roll { stroke-dasharray: 2 2; animation: m-dash var(--dur) linear infinite; stroke-width: 2.2; }
+.m-spray { stroke-dasharray: 2 2.5; animation: m-dash 0.5s linear infinite; }
+.m-slosh { animation: m-slosh 2s ease-in-out infinite alternate; }
+.m-fall { animation: m-fall var(--dur) ease-in infinite; }
+.m-bub, .m-rise { animation: m-rise 2.2s ease-in infinite; }
+.m-pulse { animation: m-flash 1.4s ease-in-out infinite; }
+.m-cell { animation: m-flash 1.8s ease-in-out infinite; }
+.m-flicker { transform-origin: 12px 20px; animation: m-flick 0.7s ease-in-out infinite alternate; }
+.m-ring { transform-origin: 12px 12px; animation: m-ring 2s ease-out infinite; }
+.m-sand-out { animation: m-sand-out 4s linear infinite; }
+.m-sand-in { animation: m-sand-in 4s linear infinite; }
+.m-d2 { animation-delay: 0.35s; }
+.m-d3 { animation-delay: 0.7s; }
+
+@keyframes m-wob { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes m-sway { from { transform: rotate(calc(var(--v, 0) * -26deg - 4deg)); } to { transform: rotate(calc(var(--v, 0) * 26deg + 4deg)); } }
+@keyframes m-slowsway { from { rotate: -6deg; } to { rotate: 6deg; } }
+@keyframes m-bob { from { translate: 0 calc(var(--v, 0) * -3px - 1px); } to { translate: 0 calc(var(--v, 0) * 3px + 1px); } }
+@keyframes m-rot { to { transform: rotate(360deg); } }
+@keyframes m-dash { to { stroke-dashoffset: -14; } }
+@keyframes m-slosh { from { translate: -1.5px 0; } to { translate: 1.5px 0; } }
+@keyframes m-fall { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(7px); opacity: 0; } }
+@keyframes m-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-9px); opacity: 0; } }
+@keyframes m-flash { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes m-flick { from { transform: scale(1, 0.92); } to { transform: scale(0.94, 1.06); } }
+@keyframes m-ring { 0% { transform: scale(0.75); opacity: 0.9; } 100% { transform: scale(1.1); opacity: 0.15; } }
+@keyframes m-sand-out { from { transform: scaleY(1); } to { transform: scaleY(0.05); } }
+@keyframes m-sand-in { from { transform: scaleY(0.05); } to { transform: scaleY(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion * { animation: none !important; transition: none !important; }
+}

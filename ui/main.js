@@ -27,6 +27,7 @@ import {
 import { describeDtc } from "./dtc.js";
 import { HistoryChart, RpmGauge, setRpmScale } from "./gauge.js";
 import { t } from "./i18n.js";
+import { createMotionIcon, setMotion } from "./motion.js";
 import { FIXED_PIDS, PID_BY_ID, PID_CATALOG, formatValue, pidLabel } from "./pids.js";
 import { VEHICLE_YEARS, brandsFor, decodeVin, describeCalibration, suggestEngine } from "./vehicles.js";
 let lang = localStorage.getItem("obd.lang") === "en" ? "en" : "id";
@@ -668,6 +669,7 @@ function renderLive() {
         if (cached) {
             const val = values.get(pid);
             cached.value.textContent = formatValue(meta, val);
+            setMotion(cached.card, meta, val);
             // Diagnostic threshold indicators
             cached.card.classList.remove("warn-amber", "warn-red");
             if (val !== undefined) {
@@ -708,6 +710,7 @@ function renderLive() {
             element.textContent = formatValue(meta, value);
         }
         card.classList.toggle("unavailable", value === undefined);
+        setMotion(card, meta, value);
     });
     if (rpm !== undefined || speed !== undefined) {
         chart.push(rpm ?? 0, speed ?? 0);
@@ -798,18 +801,32 @@ function filterSensorCards() {
 }
 function renderSensors() {
     const grid = $("#sensor-grid");
-    grid.innerHTML = "";
     const items = sensorAssessments();
     $("#sensor-empty").classList.toggle("hidden", items.length > 0);
     $("#sensor-count").textContent = `${items.length} ${lang === "id" ? "sensor" : "sensors"}`;
-    for (const item of items) {
-        const card = document.createElement("div");
-        card.className = "pid";
-        const label = document.createElement("span");
-        label.className = "pid-label";
-        label.textContent = `${item.pid} · ${item.label}`;
-        const value = document.createElement("div");
-        value.className = "pid-value";
+    // Reuse the cards while the sensor list is unchanged so animations keep
+    // running instead of restarting on every refresh.
+    const signature = `${lang}|${items.map((item) => item.pid).join(",")}`;
+    if (grid.dataset.signature !== signature) {
+        grid.innerHTML = "";
+        grid.dataset.signature = signature;
+        for (const item of items) {
+            const card = document.createElement("div");
+            card.className = "pid";
+            card.dataset.pid = item.pid;
+            const label = document.createElement("span");
+            label.className = "pid-label";
+            label.textContent = `${item.pid} · ${item.label}`;
+            const value = document.createElement("div");
+            value.className = "pid-value";
+            const badge = document.createElement("span");
+            card.append(createMotionIcon(item.pid), label, value, badge);
+            grid.append(card);
+        }
+    }
+    items.forEach((item, index) => {
+        const card = grid.children[index];
+        const value = card.querySelector(".pid-value");
         value.textContent = item.value;
         if (item.unit) {
             const unit = document.createElement("span");
@@ -817,12 +834,15 @@ function renderSensors() {
             unit.textContent = ` ${item.unit}`;
             value.append(unit);
         }
-        const badge = document.createElement("span");
+        const badge = card.querySelector(".badge, span:last-child");
         badge.className = `badge ${item.status}`;
         badge.textContent = tr(`status.${item.status}`);
-        card.append(label, value, badge);
-        grid.append(card);
-    }
+        card.className = `pid st-${item.status}`;
+        const meta = PID_BY_ID.get(item.pid);
+        if (meta) {
+            setMotion(card, meta, Number(item.value));
+        }
+    });
     filterSensorCards();
     renderAnalysis(items);
 }
@@ -849,7 +869,7 @@ function renderPidGrid() {
         unit.className = "unit";
         unit.textContent = ` ${meta.unit}`;
         value.append(number, unit);
-        card.append(label, value);
+        card.append(createMotionIcon(meta.pid), label, value);
         grid.append(card);
     }
     const known = PID_CATALOG.filter((meta) => supported.has(meta.pid)).length;
@@ -1811,6 +1831,9 @@ async function bootstrap() {
     initVehicleUi();
     applyDynamicLabels();
     restoreSettings();
+    document.querySelectorAll(".mini[data-pid]").forEach((card) => {
+        card.querySelector(".metric-icon")?.replaceWith(createMotionIcon(card.dataset.pid));
+    });
     bindEvents();
     resetConnectionUi();
     try {

@@ -197,6 +197,7 @@ let demoVehicle = null;
 const gauge = new RpmGauge($("#rpm-gauge"), () => engineName());
 const chart = new HistoryChart($("#history-chart"), () => tr("chart.waiting"));
 let dtcReport = null;
+let freezeFrame = null;
 let supported = new Set();
 const values = new Map();
 const rawValues = new Map();
@@ -467,6 +468,7 @@ function resetConnectionUi() {
     miniElementCache.clear();
     info = null;
     dtcReport = null;
+    freezeFrame = null;
     supported = new Set();
     values.clear();
     rawValues.clear();
@@ -520,6 +522,7 @@ function onConnected(result) {
     info = result;
     demoVehicle = result.mode === "demo" ? (result.vin === DEMO_MOTO_VIN ? "motor" : "car") : null;
     dtcReport = null;
+    freezeFrame = null;
     // Demo VIN is fake: never write it into the saved vehicle profile.
     if (result.vin && result.mode !== "demo") {
         applyVinFromEcu(result.vin);
@@ -1126,11 +1129,12 @@ async function refreshDtcs() {
         $("#dtc-pending-count").textContent = String(report.pending.length);
         $("#dtc-permanent-count").textContent = String(report.permanent.length);
         try {
-            renderFreezeFrame(report.stored.length > 0 ? await readFreezeFrame() : null);
+            freezeFrame = report.stored.length > 0 ? await readFreezeFrame() : null;
         }
         catch {
-            renderFreezeFrame(null);
+            freezeFrame = null;
         }
+        renderFreezeFrame(freezeFrame);
         info.dtcCount = report.stored.length;
         renderMil();
         renderAnalysis(sensorAssessments());
@@ -1159,6 +1163,7 @@ async function clearAllDtcs() {
         info.mil = false;
         info.dtcCount = 0;
         dtcReport = null;
+    freezeFrame = null;
         renderMil();
         resetDtcLists();
         renderAnalysis(sensorAssessments());
@@ -1497,6 +1502,22 @@ function applyVinFromEcu(vin) {
     applyDynamicLabels();
     renderVehicle();
 }
+function freezeRows() {
+    const rows = [];
+    if (freezeFrame?.dtc) {
+        rows.push({ key: tr("diag.freezeDtc"), value: `${freezeFrame.dtc} — ${describeDtc(freezeFrame.dtc, lang)}` });
+    }
+    for (const item of freezeFrame?.values ?? []) {
+        const meta = PID_BY_ID.get(item.pid);
+        if (meta) {
+            rows.push({
+                key: `${meta.pid} ${pidLabel(meta, lang)}`,
+                value: `${formatValue(meta, item.value)} ${meta.unit}`.trim(),
+            });
+        }
+    }
+    return rows;
+}
 function buildExportPayload(report) {
     const source = info;
     const rows = (pairs) => pairs.map(([key, value]) => ({ key, value }));
@@ -1560,6 +1581,7 @@ function buildExportPayload(report) {
             [tr("vehicle.voltage"), source?.voltage == null ? "—" : `${source.voltage.toFixed(2)} V`],
             [tr("vehicle.vin"), source?.vin || "—"],
             [tr("vehicle.calibration"), source?.calibrationId || "—"],
+            [tr("vehicle.obdStandard"), source?.obdStandard || "—"],
             [tr("vehicle.pidCount"), String(supported.size)],
             ["MIL", source?.mil ? tr("diag.on") : tr("diag.off")],
             ["DTC", String(source?.dtcCount ?? 0)],
@@ -1574,6 +1596,7 @@ function buildExportPayload(report) {
         sensors,
         analysis,
         mode06: mode06.map((row, index) => ({ key: `TID ${index + 1}`, value: row })),
+        freeze: freezeRows(),
         generatedAt: new Date().toISOString(),
     };
 }
@@ -1606,6 +1629,13 @@ async function exportData() {
                 }
             } catch {
                 report = { stored: [], pending: [], permanent: [] };
+            }
+        }
+        if (info && !freezeFrame && report.stored.length > 0) {
+            try {
+                freezeFrame = await readFreezeFrame();
+            } catch {
+                freezeFrame = null;
             }
         }
         try {

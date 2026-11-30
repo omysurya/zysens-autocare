@@ -28,6 +28,8 @@ pub struct ExportPayload {
     pub analysis: Vec<ExportRow>,
     #[serde(default)]
     pub mode06: Vec<ExportRow>,
+    #[serde(default)]
+    pub freeze: Vec<ExportRow>,
     pub generated_at: String,
 }
 
@@ -73,6 +75,7 @@ fn text(payload: &ExportPayload) -> String {
     section(&mut out, "SENSORS", &payload.sensors);
     section(&mut out, "ANALYSIS", &payload.analysis);
     section(&mut out, "MODE06", &payload.mode06);
+    section(&mut out, "FREEZE FRAME", &payload.freeze);
     out
 }
 
@@ -100,6 +103,7 @@ fn csv(payload: &ExportPayload) -> String {
         ("Sensors", &payload.sensors),
         ("Analysis", &payload.analysis),
         ("Mode06", &payload.mode06),
+        ("Freeze", &payload.freeze),
     ] {
         for row in rows {
             write_csv(&mut out, name, &row.key, &row.value);
@@ -134,6 +138,7 @@ fn xlsx(path: &str, payload: &ExportPayload) -> Result<(), String> {
     add_sheet(&mut workbook, "Sensors", &payload.sensors).map_err(|err| err.to_string())?;
     add_sheet(&mut workbook, "Analysis", &payload.analysis).map_err(|err| err.to_string())?;
     add_sheet(&mut workbook, "Mode06", &payload.mode06).map_err(|err| err.to_string())?;
+    add_sheet(&mut workbook, "Freeze", &payload.freeze).map_err(|err| err.to_string())?;
     workbook.save(path).map_err(|err| err.to_string())
 }
 
@@ -190,6 +195,10 @@ mod tests {
                 key: "TID 01".into(),
                 value: "81 00 00".into(),
             }],
+            freeze: vec![ExportRow {
+                key: "05 Coolant".into(),
+                value: "88 C".into(),
+            }],
             generated_at: "2026-11-29T00:00:00Z".into(),
         }
     }
@@ -209,6 +218,7 @@ mod tests {
         let txt = std::fs::read_to_string(&txt_path).unwrap();
         assert!(txt.contains("P0133"));
         assert!(txt.contains("VEHICLE"));
+        assert!(txt.contains("FREEZE FRAME"));
 
         let csv_path = directory.join("zysens-report-test.csv");
         write_report(

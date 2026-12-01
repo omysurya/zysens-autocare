@@ -1,6 +1,6 @@
 [package]
 name = "zysens-autocare"
-version = "1.0.1"
+version = "1.0.2"
 description = "ZySens Autocare — multi-vehicle OBD-II reader"
 authors = ["moely"]
 edition = "2021"

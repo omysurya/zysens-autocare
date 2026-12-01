@@ -115,7 +115,7 @@ export class RpmGauge {
         const value = this.currentValue;
         const ratio = value == null ? 0 : Math.max(0, Math.min(1, value / RPM_MAX));
         const peakRatio = Math.max(0, Math.min(1, this.peakValue / RPM_MAX));
-        const thickness = Math.max(10, size * 0.038);
+        const thickness = Math.max(10, size * 0.05);
         // Background track
         ctx.lineCap = "round";
         ctx.strokeStyle = "rgba(237, 232, 224, 0.07)";
@@ -192,8 +192,8 @@ export class RpmGauge {
             ctx.stroke();
             // Number labels
             const labelRadius = radius - size * 0.115;
-            ctx.fillStyle = isRedline ? "#e8939a" : "#a09b93";
-            ctx.font = `500 ${Math.round(size * 0.038)}px ${FONT_SANS}`;
+            ctx.fillStyle = isRedline ? "#e8939a" : "#bbb6ae";
+            ctx.font = `500 ${Math.round(size * 0.05)}px ${FONT_SANS}`;
             if (tick % labelStep === 0) {
                 ctx.fillText(String(tick), cx + Math.cos(angle) * labelRadius, cy + Math.sin(angle) * labelRadius);
             }
@@ -228,11 +228,11 @@ export class RpmGauge {
         ctx.font = `600 ${Math.round(size * 0.13)}px ${FONT_SANS}`;
         ctx.fillText(value == null ? "--" : Math.round(value).toString(), cx, cy + size * 0.17);
         // RPM unit & Engine tag
-        ctx.fillStyle = "#a09b93";
-        ctx.font = `500 ${Math.round(size * 0.034)}px ${FONT_MONO}`;
+        ctx.fillStyle = "#bbb6ae";
+        ctx.font = `500 ${Math.round(size * 0.045)}px ${FONT_MONO}`;
         ctx.fillText("RPM", cx, cy + size * 0.245);
-        ctx.fillStyle = "#77736c";
-        ctx.font = `500 ${Math.round(size * 0.027)}px ${FONT_SANS}`;
+        ctx.fillStyle = "#98938b";
+        ctx.font = `500 ${Math.round(size * 0.04)}px ${FONT_SANS}`;
         ctx.fillText(this.engineText(), cx, cy + size * 0.31);
     }
 }
@@ -323,8 +323,8 @@ export class HistoryChart {
             ctx.stroke();
         }
         if (this.rpm.length < 2) {
-            ctx.fillStyle = "#77736c";
-            ctx.font = `500 13px ${FONT_SANS}`;
+            ctx.fillStyle = "#98938b";
+            ctx.font = `500 14px ${FONT_SANS}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(this.waitingText(), width / 2, height / 2);
@@ -370,7 +370,7 @@ export class HistoryChart {
         ctx.restore();
         // Speed line
         ctx.save();
-        ctx.strokeStyle = "#a09b93";
+        ctx.strokeStyle = "#bbb6ae";
         ctx.lineWidth = 1.8;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
@@ -397,7 +397,7 @@ export class HistoryChart {
             ctx.arc(lx, lyRpm, 3.5, 0, Math.PI * 2);
             ctx.fill();
             // Speed marker
-            ctx.fillStyle = "#a09b93";
+            ctx.fillStyle = "#bbb6ae";
             ctx.beginPath();
             ctx.arc(lx, lySpeed, 3, 0, Math.PI * 2);
             ctx.fill();

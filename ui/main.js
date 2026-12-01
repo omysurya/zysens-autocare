@@ -266,7 +266,7 @@ function engineName() {
 function applyDynamicLabels() {
     const motor = activeType() === "motor";
     setRpmScale(motor ? 14000 : 7000, motor ? 12000 : 6000);
-    $("#gauge-chip").textContent = `${motor ? 14000 : 7000} REDLINE`;
+    $("#gauge-chip").textContent = `${motor ? 14000 : 7000} redline`;
     // Vehicle/engine details only make sense while an adapter is connected.
     const shown = shownProfile();
     $("#brand-sub").textContent = info && shown.engine ? `Autocare ${shown.engine} · OBD-II` : "Autocare · OBD-II";
@@ -510,7 +510,7 @@ function renderEcuHealthOffline() {
     $("#ecu-score-fill").style.width = "0%";
     $("#ecu-damage-val").textContent = "--";
     const badge = $("#ecu-health-badge");
-    badge.textContent = lang === "id" ? "BELUM TERHUBUNG" : "NOT CONNECTED";
+    badge.textContent = lang === "id" ? "Belum terhubung" : "Not connected";
     badge.className = "badge";
     $("#ecu-anomaly-container").className = "anomaly-box clean";
     $("#ecu-anomaly-title").textContent = tr("vehicle.anomalyTitle");
@@ -986,10 +986,10 @@ function renderVehicle() {
     if (healthBadge) {
         healthBadge.className = `badge ${ecuCondition.status}`;
         healthBadge.textContent = ecuCondition.status === "ok"
-            ? (lang === "id" ? "SISTEM NORMAL" : "SYSTEM OK")
+            ? (lang === "id" ? "Sistem normal" : "System OK")
             : ecuCondition.status === "watch"
-            ? (lang === "id" ? "PANTAU" : "WATCH")
-            : (lang === "id" ? "PERIKSA" : "SERVICE");
+            ? (lang === "id" ? "Pantau" : "Watch")
+            : (lang === "id" ? "Periksa" : "Service");
     }
 
     const healthGrid = $("#ecu-health-grid");

@@ -18,8 +18,8 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Overheat kritis (>112°C). Risiko deformasi cylinder head. Matikan mesin, periksa radiator, termostat, dan ekstra fan.",
-            "Critical engine overheating (>112°C). Cylinder head warp risk. Stop engine, inspect radiator, thermostat and cooling fan.",
+            "Mesin overheat berat (>112°C). Kepala silinder bisa melengkung. Matikan mesin, lalu periksa radiator, termostat, dan kipas tambahan.",
+            "Severe overheating (>112°C). The cylinder head can warp. Stop the engine, then check the radiator, thermostat and extra fan.",
           ),
         };
       }
@@ -27,8 +27,8 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Suhu pendingin tinggi (104-112°C). Pastikan kipas radiator berputar dan level coolant tangki reservoir cukup.",
-            "Elevated coolant temperature (104-112°C). Ensure radiator cooling fan triggers and coolant reservoir level is adequate.",
+            "Suhu cairan pendingin tinggi (104–112°C). Pastikan kipas radiator menyala dan level cairan di tabung cadangan cukup.",
+            "Coolant temperature high (104–112°C). Make sure the radiator fan runs and the coolant reservoir is filled to the mark.",
           ),
         };
       }
@@ -37,19 +37,19 @@ const RULES = {
           return {
             status: "watch",
             advice: both(
-              "Suhu operasi belum tercapai (<70°C). Jika mesin sudah lama hidup, termostat dicurigai macet terbuka (P0128).",
-              "Operating temp not reached (<70°C). If engine has run for >10 mins, suspect thermostat stuck open (P0128).",
+              "Suhu kerja belum tercapai (<70°C). Jika mesin sudah hidup lebih dari 10 menit, termostat mungkin macet terbuka (P0128).",
+              "The engine has not reached operating temperature (<70°C). If it has run for more than 10 minutes, the thermostat may be stuck open (P0128).",
             ),
           };
         }
         return {
           status: "ok",
-          advice: both("Mesin dalam fase pemanasan awal (cold start).", "Engine in cold start warm-up phase."),
+          advice: both("Mesin masih dalam fase pemanasan (cold start).", "The engine is still warming up (cold start)."),
         };
       }
       return {
         status: "ok",
-        advice: both("Suhu kerja pendingin optimal (80-100°C).", "Optimal cooling operating temperature (80-100°C)."),
+        advice: both("Suhu kerja cairan pendingin optimal (80–100°C).", "Coolant temperature is optimal (80–100°C)."),
       };
     },
   },
@@ -63,8 +63,8 @@ const RULES = {
           return {
             status: "service",
             advice: both(
-              "Pengisian alternator abnormal (<13.0V saat mesin hidup). Alternator lemah, belt kendor, atau diode regulator rusak.",
-              "Charging system fault (<13.0V engine running). Alternator output weak, belt slipping, or diode regulator damaged.",
+              "Pengisian alternator bermasalah (<13.0V saat mesin hidup). Alternator lemah, belt kendor, atau dioda/regulator rusak.",
+              "Charging fault (<13.0V with the engine running). The alternator may be weak, the belt loose, or the diode/regulator faulty.",
             ),
           };
         }
@@ -72,20 +72,20 @@ const RULES = {
           return {
             status: "service",
             advice: both(
-              "Tegangan overcharging (>15.2V). Regulator alternator rusak. Bahaya merusak aki dan modul elektronik ECU.",
-              "Overcharging detected (>15.2V). Alternator regulator faulty. High risk of cooking battery and frying ECUs.",
+              "Tegangan pengisian terlalu tinggi (>15.2V). Regulator alternator rusak. Aki dan modul elektronik ECU bisa ikut rusak.",
+              "Charging voltage too high (>15.2V). The alternator regulator is faulty. This can damage the battery and electronic modules.",
             ),
           };
         }
         if (v >= 13.5 && v <= 14.8) {
           return {
             status: "ok",
-            advice: both("Sistem pengisian alternator bekerja normal (13.5-14.8V).", "Alternator charging system operating normally (13.5-14.8V)."),
+            advice: both("Pengisian alternator normal (13.5–14.8V).", "Alternator charging is normal (13.5–14.8V)."),
           };
         }
         return {
           status: "watch",
-          advice: both("Tegangan pengisian mendekati batas ambang normal.", "Charging voltage near normal threshold."),
+          advice: both("Tegangan pengisian mendekati batas normal. Pantau beberapa saat.", "Charging voltage is close to the normal limit. Keep an eye on it."),
         };
       }
 
@@ -94,8 +94,8 @@ const RULES = {
         return {
           status: "replace",
           advice: both(
-            "Tegangan aki drop parah (<11.8V). Aki soak / daya simpan habis, lakukan penggantian aki.",
-            "Battery severely discharged/failed (<11.8V). Battery dead or defective cell, replace battery.",
+            "Tegangan aki sangat rendah (<11.8V). Aki lemah atau selnya rusak. Ganti aki.",
+            "Battery voltage very low (<11.8V). The battery is flat or has a bad cell. Replace it.",
           ),
         };
       }
@@ -103,14 +103,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Kapasitas aki melemah (11.8-12.3V). Lakukan pengisian daya (recharge) atau cek alternator.",
-            "Battery state of charge low (11.8-12.3V). Recharge battery and test resting capacity.",
+            "Aki mulai lemah (11.8–12.3V). Isi ulang aki, lalu cek alternator.",
+            "Battery is getting weak (11.8–12.3V). Recharge it, then check the alternator.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Tegangan standby aki sehat (12.4-12.8V).", "Healthy resting battery voltage (12.4-12.8V)."),
+        advice: both("Tegangan aki saat diam normal (12.4–12.8V).", "Resting battery voltage is normal (12.4–12.8V)."),
       };
     },
   },
@@ -124,11 +124,11 @@ const RULES = {
           status: "service",
           advice: both(
             v > 0
-              ? "STFT +18% (Campuran sangat kurus). ECU menyemprot bbm berlebih. Periksa kebocoran vacuum udara, MAF kotor, atau tekanan bbm."
-              : "STFT -18% (Campuran sangat kaya). ECU memotong bbm. Periksa injektor bocor, filter udara mampet, atau regulator tekanan bbm.",
+              ? "Campuran terlalu kurus (STFT +18%). ECU menambah bahan bakar. Periksa kebocoran vakum, MAF kotor, atau tekanan bahan bakar rendah."
+              : "Campuran terlalu kaya (STFT -18%). ECU mengurangi bahan bakar. Periksa injektor bocor, filter udara tersumbat, atau tekanan bahan bakar tinggi.",
             v > 0
-              ? "STFT +18% (Extreme lean). ECU adding max fuel. Inspect vacuum leaks, dirty MAF, or low fuel pressure."
-              : "STFT -18% (Extreme rich). ECU cutting fuel. Inspect leaking injectors, clogged air filter, or high fuel pressure.",
+              ? "Mixture too lean (STFT +18%). The ECU is adding fuel. Check for vacuum leaks, a dirty MAF, or low fuel pressure."
+              : "Mixture too rich (STFT -18%). The ECU is cutting fuel. Check for leaking injectors, a clogged air filter, or high fuel pressure.",
           ),
         };
       }
@@ -136,14 +136,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Koreksi bbm jangka pendek (STFT) menyimpang ±10%. Pantau fluktuasi O2 sensor.",
-            "Short term fuel trim deviates ±10%. Monitor O2 sensor response and fuel delivery.",
+            "Koreksi bahan bakar jangka pendek (STFT) menyimpang ±10%. Pantau respons O2 sensor.",
+            "Short-term fuel trim (STFT) is off by ±10%. Watch the O2 sensor response.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Koreksi bahan bakar jangka pendek stabil (ideal ±5%).", "Short term fuel trim optimal (ideal ±5%)."),
+        advice: both("Koreksi bahan bakar jangka pendek stabil (ideal ±5%).", "Short-term fuel trim is stable (ideal ±5%)."),
       };
     },
   },
@@ -157,11 +157,11 @@ const RULES = {
           status: "service",
           advice: both(
             v > 0
-              ? "LTFT +16% konstan (Kurus permanen). Kemungkinan besar kebocoran intake gasket, PCV bocor, atau pompa bbm aus."
-              : "LTFT -16% konstan (Kaya permanen). Kemungkinan injektor menetes (leaking) atau canister purge valve macet buka.",
+              ? "Campuran kurus permanen (LTFT +16%). Kemungkinan gasket intake bocor, selang vakum retak, atau pompa bahan bakar melemah."
+              : "Campuran kaya permanen (LTFT -16%). Kemungkinan injektor menetes atau katup purge EVAP macet terbuka.",
             v > 0
-              ? "LTFT +16% persistent lean trim. Suspect intake gasket leak, cracked vacuum hose, or failing fuel pump."
-              : "LTFT -16% persistent rich trim. Suspect dripping fuel injector or stuck-open EVAP canister purge valve.",
+              ? "Persistent lean trim (LTFT +16%). Likely an intake gasket leak, a cracked vacuum hose, or a weak fuel pump."
+              : "Persistent rich trim (LTFT -16%). Likely a dripping injector or a stuck-open EVAP purge valve.",
           ),
         };
       }
@@ -169,14 +169,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Adaptasi bahan bakar jangka panjang mulai menyimpang. Lakukan servis berkala injeksi.",
-            "Long term fuel adaptation drifting. Schedule fuel injection system service.",
+            "Adaptasi bahan bakar jangka panjang mulai menyimpang. Jadwalkan servis sistem injeksi.",
+            "Long-term fuel trim is starting to drift. Schedule fuel injection service.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Adaptasi peta bahan bakar jangka panjang seimbang.", "Long term fuel map adaptation well-balanced."),
+        advice: both("Adaptasi bahan bakar jangka panjang seimbang.", "Long-term fuel trim is well balanced."),
       };
     },
   },
@@ -188,20 +188,20 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Tekanan manifold saat idle terlalu tinggi (>50 kPa). Kehilangan kevakuman: periksa kebocoran gasket manifold, PCV, atau timing klep meleset.",
-            "Abnormally high idle manifold pressure (>50 kPa). Loss of vacuum: inspect manifold gasket leaks, PCV valve, or jumped valve timing.",
+            "Tekanan manifold saat idle terlalu tinggi (>50 kPa). Ada kebocoran vakum: periksa gasket manifold, PCV, atau timing klep.",
+            "Manifold pressure at idle is too high (>50 kPa). Look for a vacuum leak: check the manifold gasket, PCV valve, or valve timing.",
           ),
         };
       }
       if (ctx?.rpm && ctx.rpm < 950 && v < 22) {
         return {
           status: "watch",
-          advice: both("Vakum idle sangat tinggi (<22 kPa). Periksa kalibrasi MAP sensor.", "Unusually high idle vacuum (<22 kPa). Verify MAP sensor calibration."),
+          advice: both("Vakum idle tidak wajar (<22 kPa). Periksa kalibrasi sensor MAP.", "Idle vacuum is unusually high (<22 kPa). Check the MAP sensor calibration."),
         };
       }
       return {
         status: "ok",
-        advice: both("Tekanan absolut manifold (MAP) sesuai beban mesin.", "Manifold absolute pressure plausibility verified."),
+        advice: both("Tekanan manifold (MAP) sesuai beban mesin.", "Manifold pressure (MAP) matches engine load."),
       };
     },
   },
@@ -213,14 +213,14 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Aliran udara MAF idle tidak wajar (<1.0 atau >7.0 g/s). Bersihkan kawat sensor MAF atau periksa kebocoran pipa intake.",
-            "Idle MAF flow rate implausible (<1.0 or >7.0 g/s). Clean MAF hot-wire element or inspect intake ducting leaks.",
+            "Aliran udara MAF saat idle tidak wajar (<1.0 atau >7.0 g/s). Bersihkan elemen sensor MAF atau cek kebocoran pipa intake.",
+            "MAF airflow at idle is out of range (<1.0 or >7.0 g/s). Clean the MAF sensor element or check the intake pipe for leaks.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Pembacaan sensor massa udara (MAF) responsif.", "Mass air flow sensor reading responsive."),
+        advice: both("Sensor MAF merespons dengan baik.", "MAF sensor responds normally."),
       };
     },
   },
@@ -232,8 +232,8 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Tegangan O2 B1S1 drop ekstrem (<0.05V). Sinyal ground putus atau sensor O2 mati.",
-            "O2 B1S1 signal dropped (<0.05V). Sensor disconnected or sensing element dead.",
+            "Sinyal O2 B1S1 sangat rendah (<0.05V). Kabel ground putus atau sensor O2 mati.",
+            "O2 B1S1 signal is very low (<0.05V). The ground wire is open or the O2 sensor is dead.",
           ),
         };
       }
@@ -241,14 +241,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Tegangan O2 B1S1 tinggi konstan (>0.95V). Periksa kemungkinan sirkuit short atau campuran terlalu kaya.",
-            "O2 B1S1 voltage saturated high (>0.95V). Check for rich condition or circuit short to reference.",
+            "Sinyal O2 B1S1 tinggi terus (>0.95V). Cek korsleting sirkuit atau campuran terlalu kaya.",
+            "O2 B1S1 stays high (>0.95V). Check for a short circuit or a rich mixture.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Sinyal sensor O2 upstream aktif berosilasi normal.", "Upstream O2 sensor cycling normally."),
+        advice: both("Sinyal O2 B1S1 di depan katalis bergerak normal.", "Upstream O2 B1S1 signal is switching normally."),
       };
     },
   },
@@ -260,8 +260,8 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Suhu katalis bahaya (>920°C). Risiko leleh / kebakaran akibat bbm mentah masuk exhaust (misfire). Periksa pengapian!",
-            "Dangerous catalyst temperature (>920°C). Core meltdown risk due to unburned fuel misfires. Inspect ignition immediately!",
+            "Suhu katalis berbahaya (>920°C). Bahan bakar mentah di exhaust bisa membuat katalis meleleh atau terbakar. Periksa sistem pengapian!",
+            "Dangerous catalyst temperature (>920°C). Unburned fuel in the exhaust can melt or ignite the catalyst. Check the ignition system now!",
           ),
         };
       }
@@ -269,14 +269,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Suhu katalis tinggi (820-920°C). Pantau campuran bahan bakar saat beban tinggi.",
-            "Elevated catalyst temp (820-920°C). Monitor fuel mixture during heavy engine loads.",
+            "Suhu katalis tinggi (820–920°C). Pantau campuran bahan bakar saat mesin bekerja berat.",
+            "Catalyst temperature high (820–920°C). Watch the fuel mixture under heavy load.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Suhu kerja konverter katalitik normal untuk konversi emisi.", "Catalytic converter in normal operating efficiency window."),
+        advice: both("Suhu katalis normal untuk kerja konversi emisi.", "Catalyst temperature is normal for emission control."),
       };
     },
   },
@@ -288,8 +288,8 @@ const RULES = {
         return {
           status: "service",
           advice: both(
-            "Suhu oli kritis (>125°C). Viskositas oli menurun drastis, risiko keausan metal. Cek level oli dan pendingin oli.",
-            "Critical oil temperature (>125°C). Oil breakdown and metal friction risk. Check oil level and oil cooler.",
+            "Suhu oli kritis (>125°C). Oli cepat rusak dan risiko keausan logam meningkat. Cek level oli dan pendingin oli.",
+            "Critical oil temperature (>125°C). The oil breaks down fast and metal wear risk rises. Check the oil level and oil cooler.",
           ),
         };
       }
@@ -297,14 +297,14 @@ const RULES = {
         return {
           status: "watch",
           advice: both(
-            "Suhu oli mesin meningkat (110-125°C). Hindari putaran RPM tinggi berkepanjangan.",
-            "Elevated engine oil temperature (110-125°C). Avoid sustained high-RPM driving.",
+            "Suhu oli naik (110–125°C). Hindari RPM tinggi dalam waktu lama.",
+            "Engine oil temperature is high (110–125°C). Avoid long periods at high RPM.",
           ),
         };
       }
       return {
         status: "ok",
-        advice: both("Suhu pelumasan oli mesin optimal (85-105°C).", "Engine oil lubrication temperature optimal (85-105°C)."),
+        advice: both("Suhu oli mesin optimal (85–105°C).", "Engine oil temperature is optimal (85–105°C)."),
       };
     },
   },
@@ -315,18 +315,18 @@ const RULES = {
       if (v > 1.15) {
         return {
           status: "watch",
-          advice: both("Target pembakaran lean mode (kurus). Wajar pada cruising hemat bahan bakar.", "Target combustion in lean mode. Common during cruise efficiency."),
+          advice: both("Target campuran kurus. Wajar saat melaju santai untuk hemat bahan bakar.", "Target mixture is lean. Normal while cruising to save fuel."),
         };
       }
       if (v < 0.85) {
         return {
           status: "watch",
-          advice: both("Target bbm diperkaya (rich enrichment). Terjadi saat akselerasi penuh / tanjakan.", "Target fuel enriched. Occurs during full throttle acceleration."),
+          advice: both("Target campuran kaya. Wajar saat akselerasi penuh atau menanjak.", "Target mixture is rich. Normal during full acceleration or climbing."),
         };
       }
       return {
         status: "ok",
-        advice: both("Target rasio bbm stoikiometri ideal (λ ≈ 1.000).", "Target fuel-air ratio in ideal stoichiometry (λ ≈ 1.000)."),
+        advice: both("Target campuran ideal (λ ≈ 1.000).", "Target mixture is ideal (λ ≈ 1.000)."),
       };
     },
   },
@@ -337,12 +337,12 @@ const RULES = {
       if (v < 10) {
         return {
           status: "watch",
-          advice: both("Bahan bakar kritis (<10%). Segera isi bbm untuk mencegah pompa bbm overheat.", "Fuel level low (<10%). Refuel soon to prevent fuel pump overheating."),
+          advice: both("Bahan bakar hampir habis (<10%). Segera isi ulang agar pompa bahan bakar tidak panas.", "Fuel level low (<10%). Refuel soon to keep the fuel pump from overheating."),
         };
       }
       return {
         status: "ok",
-        advice: both("Sensor pelampung tangki bahan bakar membaca normal.", "Fuel tank level sensor operating normally."),
+        advice: both("Sensor level bahan bakar membaca normal.", "Fuel level sensor reads normally."),
       };
     },
   },
@@ -353,11 +353,11 @@ const RULES = {
       status: "ok",
       advice: both(
         v < 100
-          ? `Jarak ${Math.round(v)} km sejak reset kode. Readiness monitor emisi mungkin belum lengkap (drive cycle).`
-          : `Jarak ${Math.round(v)} km sejak reset kode. Siklus OBD-II lengkap.`,
+          ? `Sudah ${Math.round(v)} km sejak kode direset. Monitor emisi mungkin belum siap (perlu siklus berkendara).`
+          : `Sudah ${Math.round(v)} km sejak kode direset. Siklus OBD-II sudah lengkap.`,
         v < 100
-          ? `Driven ${Math.round(v)} km since reset. Emission readiness monitors may be incomplete (drive cycle needed).`
-          : `Driven ${Math.round(v)} km since reset. OBD-II drive cycle complete.`,
+          ? `Driven ${Math.round(v)} km since the codes were cleared. Emission monitors may not be ready yet (a drive cycle is needed).`
+          : `Driven ${Math.round(v)} km since the codes were cleared. The OBD-II drive cycle is complete.`,
       ),
     }),
   },
@@ -366,7 +366,7 @@ const RULES = {
   A6: {
     eval: (v) => ({
       status: "ok",
-      advice: both(`Odometer ECU terbaca: ${Math.round(v).toLocaleString()} km.`, `ECU reported odometer: ${Math.round(v).toLocaleString()} km.`),
+      advice: both(`Odometer dari ECU: ${Math.round(v).toLocaleString()} km.`, `Odometer from the ECU: ${Math.round(v).toLocaleString()} km.`),
     }),
   },
 };
@@ -376,78 +376,79 @@ const RULES = {
  */
 const DTC_ADVICE = {
   // Fuel & Air Metering
-  P0100: both("Sirkuit MAF malfungsi. Periksa konektor, kabel grounding, dan sensor MAF.", "MAF circuit malfunction. Check connector, harness ground, and MAF sensor."),
-  P0101: both("Kinerja sensor MAF di luar rentang. Bersihkan kawat elemen MAF atau cek intake bocor.", "MAF range/performance issue. Clean MAF sensing element or check for post-MAF unmetered air."),
-  P0102: both("Sinyal input MAF rendah. Sensor kotor, kabel putus, atau sekring suplai putus.", "MAF low input. Sensor contaminated, broken wiring, or blown supply fuse."),
-  P0103: both("Sinyal input MAF tinggi. Sirkuit ground terbuka atau kabel short ke tegangan.", "MAF high input. Open ground circuit or signal wire shorted to reference."),
-  P0106: both("Kinerja sensor MAP di luar batas. Periksa selang kevakuman dan sensor MAP.", "MAP sensor range/performance fault. Inspect vacuum lines and MAP sensor."),
-  P0107: both("Sinyal MAP rendah. Kabel sinyal short ke ground atau sensor rusak.", "MAP circuit low input. Signal short to ground or defective sensor."),
-  P0108: both("Sinyal MAP tinggi. Kebocoran vacuum parah atau sensor MAP macet.", "MAP circuit high input. Severe intake vacuum leak or seized MAP sensor."),
-  P0110: both("Sirkuit sensor suhu udara (IAT) malfungsi. Periksa sensor dan soket kabel.", "Intake Air Temperature (IAT) circuit fault. Inspect sensor and connector."),
-  P0113: both("Sinyal IAT tinggi (suhu sangat dingin). Soket lepas atau sensor IAT putus.", "IAT circuit high input (extreme cold reading). Unplugged connector or open circuit."),
-  P0115: both("Sirkuit sensor suhu coolant (ECT) rusak. Periksa kabel sensor temperatur mesin.", "Engine Coolant Temp (ECT) circuit fault. Inspect engine temp sensor wiring."),
-  P0117: both("Sinyal ECT rendah (suhu panas ekstrem). Kabel short to ground atau sensor mati.", "ECT circuit low input. Short to ground or defective coolant sensor."),
-  P0118: both("Sinyal ECT tinggi (suhu dingin ekstrem). Soket ECT lepas atau kabel putus.", "ECT circuit high input. Loose ECT plug or open sensor circuit."),
-  P0120: both("Sirkuit sensor posisi throttle (TPS) rusak. Periksa pedal/throttle body.", "Throttle Position Sensor (TPS) circuit fault. Inspect throttle body and wiring."),
-  P0121: both("Kinerja sensor TPS A di luar rentang. Throttle body kotor atau TPS aus.", "TPS A range/performance. Clean carbon buildup in throttle body or replace TPS."),
-  P0128: both("Termostat macet terbuka. Suhu coolant di bawah batas kerja (ganti termostat).", "Coolant temp below thermostat regulating temp (thermostat stuck open, replace thermostat)."),
-  P0130: both("Sirkuit O2 Sensor Bank 1 Sensor 1 rusak. Periksa soket dan kabel knalpot.", "O2 circuit fault (Bank 1 Sensor 1). Check exhaust wiring and plug."),
-  P0131: both("Tegangan O2 B1S1 rendah (lean). Sensor O2 aus atau kebocoran knalpot sebelum sensor.", "O2 B1S1 low voltage (lean). Worn O2 sensor or exhaust leak before sensor."),
-  P0132: both("Tegangan O2 B1S1 tinggi (rich). Sirkuit short to reference atau sensor rusak.", "O2 B1S1 high voltage (rich). Circuit short or failed internal element."),
-  P0133: both("Respon O2 B1S1 lambat. Sensor O2 terdegradasi karbon, rencanakan penggantian sensor.", "O2 B1S1 slow response. Sensor fouled/aged, replace front oxygen sensor."),
-  P0134: both("Aktivitas sirkuit O2 B1S1 tidak terdeteksi. Ganti sensor O2 upstream.", "O2 B1S1 no activity detected. Replace upstream oxygen sensor."),
-  P0135: both("Pemanas (heater) O2 B1S1 putus. Periksa sekring O2 heater atau ganti sensor.", "O2 B1S1 heater circuit fault. Check O2 heater fuse or replace sensor."),
-  P0136: both("Sirkuit O2 Sensor Downstream (Bank 1 Sensor 2) rusak.", "O2 circuit fault (Bank 1 Sensor 2 downstream)."),
-  P0141: both("Pemanas (heater) O2 B1S2 downstream rusak. Ganti sensor O2 belakang.", "O2 B1S2 heater circuit failure. Replace rear oxygen sensor."),
-  P0171: both("Campuran bahan bakar terlalu kurus (Bank 1 Lean). Cari kebocoran vacuum, bersihkan MAF, cek tekanan bbm.", "System Too Lean (Bank 1). Inspect intake vacuum leaks, clean MAF, test fuel pump pressure."),
-  P0172: both("Campuran bahan bakar terlalu kaya (Bank 1 Rich). Cek injektor bocor, regulator bbm, filter udara mampet.", "System Too Rich (Bank 1). Check leaking fuel injectors, fuel regulator, or clogged air filter."),
-  P0174: both("Campuran bahan bakar terlalu kurus (Bank 2 Lean). Kebocoran intake manifold Bank 2.", "System Too Lean (Bank 2). Inspect Bank 2 intake manifold vacuum leaks."),
-  P0175: both("Campuran bahan bakar terlalu kaya (Bank 2 Rich). Cek injektor Bank 2.", "System Too Rich (Bank 2). Check Bank 2 injectors and O2 sensor."),
+  P0100: both("Sirkuit MAF bermasalah. Periksa konektor, kabel ground, dan sensor MAF.", "The MAF circuit has a fault. Check the connector, ground wire and MAF sensor."),
+  P0101: both("Sensor MAF di luar rentang. Bersihkan elemen sensor atau cek kebocoran udara setelah MAF.", "The MAF reading is out of range. Clean the sensor element or check for an air leak after the MAF."),
+  P0102: both("Sinyal MAF rendah. Sensor kotor, kabel putus, atau sekring suplai putus.", "The MAF signal is low. The sensor is dirty, a wire is broken, or the supply fuse is blown."),
+  P0103: both("Sinyal MAF tinggi. Kabel ground terbuka atau kabel sinyal korsleting ke tegangan.", "The MAF signal is high. The ground wire is open or the signal wire is shorted to voltage."),
+  P0106: both("Sensor MAP di luar rentang. Periksa selang vakum dan sensor MAP.", "The MAP sensor is out of range. Check the vacuum hoses and the MAP sensor."),
+  P0107: both("Sinyal MAP rendah. Kabel sinyal korsleting ke ground atau sensor rusak.", "The MAP signal is low. The signal wire is shorted to ground or the sensor is faulty."),
+  P0108: both("Sinyal MAP tinggi. Kebocoran vakum parah atau sensor MAP macet.", "The MAP signal is high. There is a severe vacuum leak or the MAP sensor is stuck."),
+  P0110: both("Sirkuit sensor suhu udara (IAT) bermasalah. Periksa sensor dan soketnya.", "The intake air temperature (IAT) circuit has a fault. Check the sensor and its connector."),
+  P0113: both("Sinyal IAT tinggi (terbaca sangat dingin). Soket lepas atau sensor putus.", "The IAT signal is high (reads very cold). The connector is loose or the sensor circuit is open."),
+  P0115: both("Sirkuit sensor suhu cairan pendingin (ECT) bermasalah. Periksa kabel sensor suhu mesin.", "The engine coolant temperature (ECT) circuit has a fault. Check the engine temperature sensor wiring."),
+  P0117: both("Sinyal ECT rendah (terbaca sangat panas). Kabel korsleting ke ground atau sensor mati.", "The ECT signal is low (reads very hot). The wire is shorted to ground or the sensor is dead."),
+  P0118: both("Sinyal ECT tinggi (terbaca sangat dingin). Soket lepas atau kabel sensor putus.", "The ECT signal is high (reads very cold). The connector is loose or the sensor wire is open."),
+  P0120: both("Sirkuit sensor posisi throttle (TPS) bermasalah. Periksa throttle body dan kabelnya.", "The throttle position sensor (TPS) circuit has a fault. Check the throttle body and wiring."),
+  P0121: both("Sensor TPS di luar rentang. Throttle body kotor atau TPS aus.", "The TPS is out of range. The throttle body is dirty or the TPS is worn."),
+  P0128: both("Termostat macet terbuka. Suhu cairan pendingin di bawah batas kerja. Ganti termostat.", "The thermostat is stuck open. Coolant stays below operating temperature. Replace the thermostat."),
+  P0130: both("Sirkuit O2 B1S1 bermasalah. Periksa soket dan kabel di sekitar exhaust.", "The O2 B1S1 circuit has a fault. Check the connector and wiring near the exhaust."),
+  P0131: both("Tegangan O2 B1S1 rendah (kurus). Sensor O2 aus atau ada kebocoran exhaust sebelum sensor.", "The O2 B1S1 voltage is low (lean). The O2 sensor is worn or the exhaust leaks before the sensor."),
+  P0132: both("Tegangan O2 B1S1 tinggi (kaya). Sirkuit korsleting atau elemen sensor rusak.", "The O2 B1S1 voltage is high (rich). The circuit is shorted or the sensor element has failed."),
+  P0133: both("Respons O2 B1S1 lambat. Sensor O2 sudah lemah. Rencanakan penggantian.", "The O2 B1S1 sensor responds slowly. The sensor is worn. Plan to replace it."),
+  P0134: both("Tidak ada aktivitas sinyal O2 B1S1. Ganti sensor O2 depan.", "The O2 B1S1 sensor shows no activity. Replace the upstream O2 sensor."),
+  P0135: both("Pemanas (heater) O2 B1S1 bermasalah. Cek sekring heater atau ganti sensor.", "The O2 B1S1 heater has a fault. Check the heater fuse or replace the sensor."),
+  P0136: both("Sirkuit O2 B1S2 (setelah katalis) bermasalah.", "The downstream O2 B1S2 circuit has a fault."),
+  P0141: both("Pemanas (heater) O2 B1S2 bermasalah. Ganti sensor O2 belakang.", "The O2 B1S2 heater has a fault. Replace the downstream O2 sensor."),
+  P0171: both("Campuran terlalu kurus (Bank 1). Cek kebocoran vakum, bersihkan MAF, dan uji tekanan bahan bakar.", "The fuel mixture is too lean (Bank 1). Check vacuum leaks, clean the MAF, and test fuel pressure."),
+  P0172: both("Campuran terlalu kaya (Bank 1). Cek injektor bocor, regulator bahan bakar, atau filter udara tersumbat.", "The fuel mixture is too rich (Bank 1). Check for leaking injectors, the fuel regulator, or a clogged air filter."),
+  P0174: both("Campuran terlalu kurus (Bank 2). Cek kebocoran vakum di intake Bank 2.", "The fuel mixture is too lean (Bank 2). Check the Bank 2 intake for vacuum leaks."),
+  P0175: both("Campuran terlalu kaya (Bank 2). Cek injektor dan O2 sensor Bank 2.", "The fuel mixture is too rich (Bank 2). Check the Bank 2 injectors and O2 sensor."),
 
   // Ignition & Misfire
-  P0300: both("Misfire acak / multiple silinder. Periksa busi, koil pengapian, tekanan kompresi, dan injektor.", "Random/Multiple cylinder misfire. Inspect spark plugs, ignition coils, compression and fuel."),
-  P0301: both("Misfire silinder 1 terdeteksi. Tukar koil/busi silinder 1 untuk isolasi kerusakan.", "Cylinder 1 misfire detected. Swap coil/plug on cylinder 1 to isolate fault."),
-  P0302: both("Misfire silinder 2 terdeteksi. Periksa busi, koil, dan injektor silinder 2.", "Cylinder 2 misfire detected. Check spark plug, coil pack and injector on cylinder 2."),
-  P0303: both("Misfire silinder 3 terdeteksi. Periksa busi, koil, dan injektor silinder 3.", "Cylinder 3 misfire detected. Check spark plug, coil pack and injector on cylinder 3."),
-  P0304: both("Misfire silinder 4 terdeteksi. Periksa busi, koil, dan injektor silinder 4.", "Cylinder 4 misfire detected. Check spark plug, coil pack and injector on cylinder 4."),
-  P0325: both("Sirkuit knock sensor Bank 1 rusak. Periksa kabel knock sensor di blok mesin.", "Knock sensor 1 circuit fault. Check sensor wiring on engine block."),
-  P0335: both("Sensor posisi poros engkol (Crankshaft CKP) rusak. Mesin bisa mogok / tidak mau hidup.", "Crankshaft Position Sensor (CKP) circuit malfunction. Engine stalling / no start condition."),
-  P0336: both("Sinyal CKP di luar rentang. Periksa reluctor ring gear atau sensor aus.", "Crankshaft sensor range/performance. Inspect reluctor wheel or worn sensor."),
-  P0340: both("Sensor posisi noken as (Camshaft CMP) rusak. Periksa sensor noken as dan timing belt/rantai.", "Camshaft Position Sensor (CMP) circuit malfunction. Inspect CMP sensor and timing chain."),
-  P0341: both("Korelasi sinyal CMP meleset. Rantai keteng (timing chain) kendor atau melompat gigi.", "Camshaft position sensor performance. Timing chain stretched or jumped timing."),
+  P0300: both("Misfire acak di beberapa silinder. Periksa busi, koil, kompresi, dan injektor.", "The engine has random misfires across cylinders. Check the spark plugs, coils, compression and injectors."),
+  P0301: both("Misfire silinder 1. Tukar koil/busi silinder 1 dengan silinder lain untuk memastikan penyebabnya.", "Cylinder 1 is misfiring. Swap its coil/plug with another cylinder to isolate the cause."),
+  P0302: both("Misfire silinder 2. Periksa busi, koil, dan injektor silinder 2.", "Cylinder 2 is misfiring. Check the spark plug, coil and injector on cylinder 2."),
+  P0303: both("Misfire silinder 3. Periksa busi, koil, dan injektor silinder 3.", "Cylinder 3 is misfiring. Check the spark plug, coil and injector on cylinder 3."),
+  P0304: both("Misfire silinder 4. Periksa busi, koil, dan injektor silinder 4.", "Cylinder 4 is misfiring. Check the spark plug, coil and injector on cylinder 4."),
+  P0325: both("Sirkuit knock sensor Bank 1 bermasalah. Periksa kabel sensor di blok mesin.", "The knock sensor 1 circuit has a fault. Check the sensor wiring on the engine block."),
+  P0335: both("Sensor posisi crankshaft (CKP) bermasalah. Mesin bisa mati atau gagal hidup.", "The crankshaft position sensor (CKP) has a fault. The engine may stall or fail to start."),
+  P0336: both("Sinyal CKP di luar rentang. Periksa ring reluktor dan keausan sensor.", "The CKP signal is out of range. Check the reluctor ring and the sensor for wear."),
+  P0340: both("Sensor posisi camshaft (CMP) bermasalah. Periksa sensor dan timing belt/rantai.", "The camshaft position sensor (CMP) has a fault. Check the sensor and timing belt/chain."),
+  P0341: both("Sinyal CMP tidak sesuai. Rantai timing kendor atau melompat satu gigi.", "The CMP signal does not match. The timing chain is stretched or has jumped a tooth."),
 
   // Emissions & Catalytic
-  P0400: both("Sistem resirkulasi gas buang (EGR) tersumbat kerak karbon.", "EGR flow malfunction. Clean carbon deposits in EGR passage and valve."),
-  P0401: both("Aliran EGR kurang (insufficient flow). Bersihkan pipa saluran EGR.", "EGR flow insufficient. Clean EGR passages and test vacuum transducer."),
-  P0420: both("Efisiensi katalitik konverter di bawah ambang batas (Bank 1). Katalis aus / tersumbat.", "Catalyst system efficiency below threshold (Bank 1). Catalytic converter degraded."),
-  P0430: both("Efisiensi katalitik konverter Bank 2 di bawah ambang batas.", "Catalyst system efficiency below threshold (Bank 2)."),
-  P0440: both("Sistem kontrol emisi EVAP malfungsi. Periksa tutup tangki bbm dan saluran purge valve.", "EVAP control system malfunction. Inspect fuel cap seal and purge lines."),
-  P0442: both("Kebocoran kecil sistem EVAP (small leak). Tutup tangki bbm kurang rapat atau seal getas.", "EVAP small leak detected. Loose fuel filler cap or cracked vapor hose."),
-  P0455: both("Kebocoran besar sistem EVAP (gross leak). Tutup tangki bbm terbuka / purge valve lepas.", "EVAP gross leak detected. Gas cap missing/loose or purge valve stuck open."),
+  P0400: both("Aliran EGR tersumbat oleh karbon. Bersihkan saluran dan katup EGR.", "EGR flow is blocked by carbon. Clean the EGR passages and valve."),
+  P0401: both("Aliran EGR terlalu rendah. Bersihkan saluran EGR dan uji katup vakumnya.", "EGR flow is too low. Clean the EGR passages and test the vacuum valve."),
+  P0420: both("Katalis Bank 1 kurang efisien. Katalis sudah aus atau tersumbat.", "Catalyst efficiency is below threshold (Bank 1). The converter is worn or clogged."),
+  P0430: both("Katalis Bank 2 kurang efisien. Katalis sudah aus atau tersumbat.", "Catalyst efficiency is below threshold (Bank 2). The converter is worn or clogged."),
+  P0440: both("Sistem EVAP bermasalah. Periksa tutup tangki dan saluran purge.", "The EVAP system has a fault. Check the fuel cap seal and purge lines."),
+  P0442: both("Kebocoran kecil di sistem EVAP. Tutup tangki kurang rapat atau selang retak.", "There is a small EVAP leak. The fuel cap is loose or a vapor hose is cracked."),
+  P0455: both("Kebocoran besar di sistem EVAP. Tutup tangki terbuka/lepas atau purge valve macet.", "There is a large EVAP leak. The fuel cap is missing/loose or the purge valve is stuck open."),
 
   // Vehicle Speed & Idle
-  P0500: both("Sensor kecepatan kendaraan (VSS) malfungsi. Spedometer mati atau kabel putus.", "Vehicle Speed Sensor (VSS) malfunction. Inoperative speedometer or broken wire."),
-  P0505: both("Sistem kontrol putaran idle (IAC) malfungsi. Bersihkan kerak throttle body dan katup idle.", "Idle Air Control (IAC) system fault. Clean carbon in throttle body and idle valve."),
-  P0562: both("Tegangan sistem listrik rendah. Aki soak atau alternator gagal mengisi.", "System voltage low. Battery discharged or alternator charging failure."),
-  P0563: both("Tegangan sistem listrik terlalu tinggi. Regulator alternator rusak.", "System voltage high. Alternator voltage regulator fault."),
+  P0500: both("Sensor kecepatan kendaraan (VSS) bermasalah. Spidometer mati atau kabel putus.", "The vehicle speed sensor (VSS) has a fault. The speedometer may not work or a wire is broken."),
+  P0505: both("Sistem kontrol idle (IAC) bermasalah. Bersihkan kerak di throttle body dan katup idle.", "The idle control (IAC) system has a fault. Clean carbon from the throttle body and idle valve."),
+  P0562: both("Tegangan listrik rendah. Aki lemah atau alternator tidak mengisi.", "The system voltage is low. The battery is weak or the alternator is not charging."),
+  P0563: both("Tegangan listrik terlalu tinggi. Regulator alternator rusak.", "The system voltage is too high. The alternator regulator is faulty."),
 
   // Computer & Network (ECU / CAN Bus)
-  P0600: both("Komunikasi bus serial ECU terganggu. Periksa jalur kabel CAN bus.", "Serial communication link error. Inspect CAN bus wiring and modules."),
-  P0606: both("Kerusakan prosesor internal ECU / PCM. Periksa grounding ECU atau reflash firmware.", "ECU / PCM processor fault. Check ECU ground integrity or reflash software."),
-  P0700: both("Permintaan lampu MIL dari modul transmisi (TCM). Baca kode transmisi.", "Transmission control system malfunction. Read TCM transmission DTC codes."),
-  U0100: both("Hilang komunikasi dengan ECU Mesin (ECM/PCM). Periksa sekring utama dan bus CAN.", "Lost communication with ECM/PCM. Check main power relay, fuses and CAN lines."),
-  U0101: both("Hilang komunikasi dengan Modul Transmisi (TCM).", "Lost communication with Transmission Control Module (TCM)."),
+  P0600: both("Komunikasi serial ECU terganggu. Periksa kabel CAN bus.", "The ECU serial communication link has a fault. Check the CAN bus wiring."),
+  P0606: both("Prosesor ECU/PCM bermasalah. Periksa grounding ECU atau lakukan reflash firmware.", "The ECU/PCM processor has a fault. Check the ECU ground or reflash the firmware."),
+  P0700: both("Modul transmisi (TCM) meminta lampu Check Engine menyala. Baca kode DTC transmisi.", "The transmission module (TCM) is asking for the Check Engine light. Read the transmission DTCs."),
+  U0100: both("ECU mesin (ECM/PCM) tidak bisa dihubungi. Periksa relay utama, sekring, dan jalur CAN.", "The engine ECU (ECM/PCM) is not communicating. Check the main relay, fuses and CAN lines."),
+  U0101: both("Modul transmisi (TCM) tidak bisa dihubungi.", "The transmission module (TCM) is not communicating."),
+
   // Hybrid / EV high-voltage system
-  P0A0D: both("Interlock sistem tegangan tinggi (HV) terbuka. Periksa konektor dan service plug baterai HV.", "High-voltage system interlock circuit fault. Inspect HV connectors and service plug."),
-  P0A0F: both("Mesin gagal start pada sistem hybrid. Periksa mesin bensin, busi, dan sistem start hybrid.", "Engine failed to start (hybrid system). Inspect combustion engine, spark plugs and hybrid start system."),
-  P0A1F: both("Modul kontrol energi baterai malfungsi. Periksa ECU baterai HV.", "Battery energy control module fault. Inspect the HV battery ECU."),
-  P0A7F: both("Baterai hybrid menurun (deteriorasi). Uji kapasitas sel, rencanakan penggantian.", "Hybrid battery pack deterioration. Test cell capacity and plan for replacement."),
-  P0A80: both("Ganti baterai hybrid. Kapasitas atau tahanan sel sudah di luar batas.", "Replace hybrid battery pack. Cell capacity or resistance out of limits."),
-  P0A94: both("Kinerja konverter DC/DC bermasalah. Aki 12V bisa tidak terisi dari baterai HV.", "DC/DC converter performance fault. The 12V battery may not be charged from the HV battery."),
-  P0A9B: both("Sensor suhu baterai hybrid A malfungsi. Periksa sensor dan kipas pendingin baterai.", "Hybrid battery temperature sensor A fault. Inspect sensor and battery cooling fan."),
-  P0AA6: both("Isolasi tegangan tinggi bocor (isolation fault). Jangan sentuh kabel oranye, bawa ke bengkel hybrid.", "High-voltage isolation fault. Do not touch orange cables, take it to a hybrid specialist."),
-  P0AFA: both("Tegangan sistem baterai hybrid rendah. Periksa sel dan pengisian baterai HV.", "Hybrid battery system voltage low. Inspect HV battery cells and charging."),
-  U0121: both("Hilang komunikasi dengan Modul Rem ABS / ESP. Periksa soket modul ABS.", "Lost communication with Anti-Lock Brake System (ABS) module. Check ABS connector."),
+  P0A0D: both("Interlock pengaman tegangan tinggi (HV) terbuka. Periksa konektor dan service plug baterai HV.", "The high-voltage (HV) safety interlock is open. Check the HV connectors and service plug."),
+  P0A0F: both("Mesin bensin gagal start pada sistem hybrid. Periksa busi dan sistem start hybrid.", "The petrol engine failed to start in the hybrid system. Check the spark plugs and hybrid start system."),
+  P0A1F: both("Modul kontrol baterai HV bermasalah. Periksa ECU baterai HV.", "The HV battery control module has a fault. Check the HV battery ECU."),
+  P0A7F: both("Baterai hybrid melemah. Uji kapasitas sel dan rencanakan penggantian.", "The hybrid battery is degrading. Test the cell capacity and plan for replacement."),
+  P0A80: both("Ganti baterai hybrid. Kapasitas atau tahanan sel di luar batas aman.", "Replace the hybrid battery. Cell capacity or resistance is outside the safe limit."),
+  P0A94: both("Konverter DC/DC bermasalah. Aki 12V bisa tidak terisi dari baterai HV.", "The DC/DC converter has a fault. The 12V battery may not charge from the HV battery."),
+  P0A9B: both("Sensor suhu baterai hybrid A bermasalah. Periksa sensor dan kipas pendingin baterai.", "The hybrid battery temperature sensor A has a fault. Check the sensor and battery cooling fan."),
+  P0AA6: both("Isolasi tegangan tinggi bocor. Jangan sentuh kabel oranye; bawa ke bengkel hybrid.", "The high-voltage system has an isolation fault. Do not touch the orange cables; take the car to a hybrid workshop."),
+  P0AFA: both("Tegangan baterai hybrid rendah. Periksa sel dan pengisian baterai HV.", "The hybrid battery voltage is low. Check the HV cells and charging."),
+  U0121: both("Modul ABS/ESP tidak bisa dihubungi. Periksa soket modul ABS.", "The ABS/ESP module is not communicating. Check the ABS connector."),
 };
 
 /**
@@ -462,7 +463,7 @@ export function assessSensor(pid, label, value, unit, lang, context) {
       value: value.toFixed(2),
       unit,
       status: "unknown",
-      advice: lang === "id" ? "Sensor aktif tanpa ambang batas peringatan khusus." : "Active sensor without specific threshold limit.",
+      advice: lang === "id" ? "Sensor aktif, tanpa ambang peringatan khusus." : "Sensor is active, with no specific warning threshold.",
     };
   }
 
@@ -487,23 +488,23 @@ export function assessDtc(code, lang) {
   let defaultAdvice;
   if (prefix === "P") {
     defaultAdvice = both(
-      "DTC Powertrain (Mesin/Transmisi). Lakukan pemeriksaan teknis sensor atau aktuator terkait.",
-      "Powertrain DTC (Engine/Transmission). Inspect related sensor or actuator component.",
+      "Kode DTC mesin/transmisi (powertrain). Periksa sensor atau aktuator terkait.",
+      "Powertrain DTC (engine/transmission). Check the related sensor or actuator.",
     );
   } else if (prefix === "C") {
     defaultAdvice = both(
-      "DTC Chassis (ABS/TCS/Suspensi/Rem). Periksa sensor putaran roda dan modul kontrol sasis.",
-      "Chassis DTC (ABS/TCS/Brakes). Inspect wheel speed sensors and chassis module.",
+      "Kode DTC sasis (ABS/TCS/rem). Periksa sensor putaran roda dan modul sasis.",
+      "Chassis DTC (ABS/TCS/brakes). Check the wheel speed sensors and chassis module.",
     );
   } else if (prefix === "B") {
     defaultAdvice = both(
-      "DTC Body (Airbag/Kelistrikan Bodi/AC). Periksa kabel harness dan sensor modul bodi.",
-      "Body DTC (Airbag/BCM/HVAC). Inspect body harness and module wiring.",
+      "Kode DTC bodi (airbag/kelistrikan bodi/AC). Periksa kabel dan sensor modul bodi.",
+      "Body DTC (airbag/body electrical/HVAC). Check the body harness and module wiring.",
     );
   } else {
     defaultAdvice = both(
-      "DTC Jaringan Komunikasi (CAN Bus). Periksa integritas kabel jaringan dan tegangan suplai ECU.",
-      "Network Communication DTC (CAN Bus). Verify network line resistance and ECU supply voltage.",
+      "Kode DTC jaringan (CAN bus). Periksa kabel jaringan dan tegangan suplai ECU.",
+      "Network DTC (CAN bus). Check the network wiring and ECU supply voltage.",
     );
   }
 
@@ -540,28 +541,28 @@ export function summarize(assessments, lang) {
   let conclusion;
   if (replace > 0) {
     conclusion = both(
-      `KRITIS: Terdeteksi ${replace} komponen mengalami kerusakan parah / aus total. Segera ganti part sebelum kendaraan digunakan.`,
-      `CRITICAL: ${replace} component(s) have failed or reached end-of-life. Replace affected parts before driving vehicle.`,
+      `KRITIS: ${replace} komponen rusak berat atau sudah aus total. Ganti komponen sebelum kendaraan dipakai.`,
+      `CRITICAL: ${replace} component(s) have failed or are worn out. Replace them before driving.`,
     );
   } else if (hasDtc) {
     conclusion = both(
-      `PERHATIAN: Ditemukan ${dtcItems.length} kode kerusakan (DTC) aktif di ECU. Perbaiki akar masalah komponen sebelum menghapus kode DTC.`,
-      `ATTENTION: ${dtcItems.length} active Diagnostic Trouble Code(s) in ECU. Repair root component cause before clearing DTCs.`,
+      `PERHATIAN: Ada ${dtcItems.length} kode gangguan (DTC) aktif di ECU. Perbaiki penyebabnya dulu sebelum menghapus kode.`,
+      `ATTENTION: ${dtcItems.length} active Diagnostic Trouble Code(s) in the ECU. Fix the cause before clearing the codes.`,
     );
   } else if (service > 0) {
     conclusion = both(
-      `SERVIS DIPERLUKAN: Terdapat ${service} parameter sensor menyimpang dari toleransi kerja normal pabrikan. Rencanakan pemeriksaan bengkel.`,
-      `SERVICE REQUIRED: ${service} sensor parameter(s) deviate from standard manufacturer limits. Schedule diagnostic inspection.`,
+      `PERLU SERVIS: ${service} nilai sensor di luar toleransi normal. Rencanakan pemeriksaan bengkel.`,
+      `SERVICE NEEDED: ${service} sensor reading(s) are outside normal limits. Book a workshop check.`,
     );
   } else if (watch > 0) {
     conclusion = both(
-      `PANTAU: ${watch} parameter sensor mendekati batas toleransi (peringatan awal). Disarankan perawatan berkala.`,
-      `MONITOR: ${watch} sensor parameter(s) approaching upper/lower threshold limit (early warning). Preventive maintenance advised.`,
+      `PANTAU: ${watch} nilai sensor mendekati batas (peringatan awal). Lakukan perawatan berkala.`,
+      `MONITOR: ${watch} sensor reading(s) are close to the limit (early warning). Keep up routine maintenance.`,
     );
   } else {
     conclusion = both(
-      "SISTEM SEHAT: Seluruh pembacaan sensor dan modul ECU berada dalam rentang operasi standar otomotif internasional.",
-      "SYSTEM HEALTHY: All readable sensor parameters and ECU data are within international automotive standard operating tolerances.",
+      "SISTEM SEHAT: Semua nilai sensor dan data ECU masih dalam batas operasi standar.",
+      "SYSTEM HEALTHY: All sensor readings and ECU data are within standard operating limits.",
     );
   }
 
@@ -574,12 +575,14 @@ export function summarize(assessments, lang) {
       value: lang === "id" ? conclusion.id : conclusion.en,
       unit: "",
       status: overallStatus,
-      advice: lang === "id" ? "Analisis berbasis standar OBD-II SAE J1979 & ISO 15031." : "Analysis based on SAE J1979 & ISO 15031 OBD-II standards.",
+      advice: lang === "id" ? "Analisis memakai standar OBD-II SAE J1979 & ISO 15031." : "Analysis uses the SAE J1979 & ISO 15031 OBD-II standards.",
     },
     {
       pid: "HEALTH",
       label: lang === "id" ? "Statistik Komponen" : "Component Statistics",
-      value: `Normal: ${ok} · Pantau: ${watch} · Servis: ${service} · Ganti: ${replace}`,
+      value: lang === "id"
+        ? `Normal: ${ok} · Pantau: ${watch} · Servis: ${service} · Ganti: ${replace}`
+        : `OK: ${ok} · Watch: ${watch} · Service: ${service} · Replace: ${replace}`,
       unit: "",
       status: overallStatus,
       advice: hasDtc
@@ -588,7 +591,7 @@ export function summarize(assessments, lang) {
           : `${dtcItems.length} DTC code(s) stored in ECU memory.`
         : lang === "id"
           ? "Tidak ada DTC tersimpan."
-          : "No DTC codes stored.",
+          : "No DTCs stored.",
     },
   ];
 }
@@ -631,8 +634,8 @@ export function detectAnomalies(values, context) {
       "0C",
       "out_of_range",
       "critical",
-      `Sinyal RPM di luar batas fisik mesin (${rpm} RPM). Sensor crankshaft/CKP bermasalah.`,
-      `RPM signal beyond physical engine boundary (${rpm} RPM). Crankshaft/CKP sensor fault.`,
+      `Sinyal RPM di luar batas fisik mesin (${rpm} RPM). Sensor crankshaft (CKP) bermasalah.`,
+      `RPM signal is outside the engine's physical range (${rpm} RPM). The crankshaft (CKP) sensor may be faulty.`,
     );
   }
 
@@ -641,8 +644,8 @@ export function detectAnomalies(values, context) {
       "05",
       "out_of_range",
       "critical",
-      `Suhu coolant ekstrem (${ect}°C). Sensor ECT terbuka (open) atau korslet ke ground.`,
-      `Extreme coolant temperature (${ect}°C). ECT sensor open circuit or shorted to ground.`,
+      `Suhu cairan pendingin ekstrem (${ect}°C). Sensor ECT terbuka atau korsleting ke ground.`,
+      `Extreme coolant temperature (${ect}°C). The ECT sensor circuit is open or shorted to ground.`,
     );
   }
 
@@ -651,8 +654,8 @@ export function detectAnomalies(values, context) {
       "42",
       "out_of_range",
       "critical",
-      `Tegangan modul ECU sangat berbahaya (${volt.toFixed(1)}V). Bahaya kerusakan permanen pada IC ECU.`,
-      `Dangerous ECU control voltage rail (${volt.toFixed(1)}V). High risk of permanent ECU hardware failure.`,
+      `Tegangan ECU sangat berbahaya (${volt.toFixed(1)}V). ECU bisa rusak permanen.`,
+      `ECU voltage is dangerous (${volt.toFixed(1)}V). The ECU can be permanently damaged.`,
     );
   }
 
@@ -661,8 +664,8 @@ export function detectAnomalies(values, context) {
       "11",
       "out_of_range",
       "warning",
-      `Posisi throttle di luar rentang 0-100% (${throttle.toFixed(1)}%). TPS perlu kalibrasi ulang.`,
-      `Throttle position outside 0-100% range (${throttle.toFixed(1)}%). TPS recalibration required.`,
+      `Posisi throttle di luar 0–100% (${throttle.toFixed(1)}%). TPS perlu dikalibrasi ulang.`,
+      `Throttle position is outside 0–100% (${throttle.toFixed(1)}%). The TPS needs recalibration.`,
     );
   }
 
@@ -671,8 +674,8 @@ export function detectAnomalies(values, context) {
       "2F",
       "out_of_range",
       "warning",
-      `Sinyal level tangki bahan bakar tidak valid (${fuelLevel}%). Pelampung bbm aus.`,
-      `Invalid fuel tank level signal (${fuelLevel}%). Fuel sender float worn.`,
+      `Sinyal level bahan bakar tidak valid (${fuelLevel}%). Pelampung tangki aus.`,
+      `Invalid fuel level signal (${fuelLevel}%). The tank float is worn.`,
     );
   }
 
@@ -685,8 +688,8 @@ export function detectAnomalies(values, context) {
       "0D",
       "correlation",
       "warning",
-      `Kendaraan melaju (${speed} km/h) tapi mesin membaca 0 RPM. Engine stall saat meluncur atau VSS glitch.`,
-      `Vehicle moving (${speed} km/h) with 0 engine RPM. Engine stalled while coasting or VSS glitch.`,
+      `Kendaraan melaju (${speed} km/h) tetapi mesin 0 RPM. Mesin mati saat meluncur atau sensor VSS bermasalah.`,
+      `Vehicle moving (${speed} km/h) but engine RPM is 0. The engine stalled while coasting, or the VSS is faulty.`,
     );
   }
 
@@ -696,8 +699,8 @@ export function detectAnomalies(values, context) {
       "10",
       "correlation",
       "critical",
-      `Aliran udara MAF sangat tinggi (${maf.toFixed(1)} g/s) saat pedal gas idle tertutup. Kebocoran udara besar atau sensor MAF korslet.`,
-      `Mass Air Flow abnormally high (${maf.toFixed(1)} g/s) at closed throttle idle. Severe intake leak or shorted MAF.`,
+      `Aliran udara MAF sangat tinggi (${maf.toFixed(1)} g/s) saat gas ditutup. Ada kebocoran udara besar atau sensor MAF korsleting.`,
+      `MAF airflow is very high (${maf.toFixed(1)} g/s) at closed throttle. There is a large intake leak or a shorted MAF.`,
     );
   }
 
@@ -707,8 +710,8 @@ export function detectAnomalies(values, context) {
       "0B",
       "correlation",
       "critical",
-      "Mesin hidup tetapi tekanan manifold (MAP) terbaca 0 kPa. Selang sensor terlepas atau kabel putus.",
-      "Engine running but manifold absolute pressure (MAP) reads 0 kPa. Disconnected hose or open circuit.",
+      "Mesin hidup, tetapi MAP terbaca 0 kPa. Selang sensor lepas atau kabel putus.",
+      "Engine running, but MAP reads 0 kPa. The sensor hose is disconnected or the wire is open.",
     );
   }
 
@@ -719,8 +722,8 @@ export function detectAnomalies(values, context) {
         "05",
         "correlation",
         "warning",
-        `Disparitas suhu janggal: ECT (${ect}°C) sangat dingin sementara oli (${oilTemp}°C) sangat panas. Sensor suhu tidak sinkron.`,
-        `Thermal disparity anomaly: ECT (${ect}°C) cold while engine oil (${oilTemp}°C) hot. Thermal sensor mismatch.`,
+        `Suhu tidak masuk akal: ECT (${ect}°C) sangat dingin, oli (${oilTemp}°C) sangat panas. Sensor suhu tidak sinkron.`,
+        `Impossible temperatures: ECT (${ect}°C) is very cold while oil (${oilTemp}°C) is very hot. The temperature sensors do not agree.`,
       );
     }
   }
@@ -731,8 +734,8 @@ export function detectAnomalies(values, context) {
       "0C",
       "correlation",
       "warning",
-      `Putaran mesin tinggi (${rpm} RPM) saat throttle 0% dan kendaraan diam. Kemungkinan kebocoran vakum parah atau idle air macet buka.`,
-      `Engine racing (${rpm} RPM) at 0% throttle and zero speed. Massive vacuum leak or IAC valve stuck wide open.`,
+      `Mesin naik ke ${rpm} RPM saat gas 0% dan kendaraan diam. Kemungkinan kebocoran vakum besar atau katup idle macet terbuka.`,
+      `Engine revs to ${rpm} RPM at 0% throttle and zero speed. Likely a large vacuum leak or a stuck-open idle valve.`,
     );
   }
 
@@ -740,7 +743,7 @@ export function detectAnomalies(values, context) {
 }
 
 /**
- * Calculate vehicle & ECU damage and health score (0-100%)
+ * Calculate vehicle & ECU damage and health score (0–100%)
  */
 export function calculateDamageScore(assessments = [], dtcCount = 0, milActive = false) {
   let score = 0;
@@ -781,26 +784,26 @@ export function calculateDamageScore(assessments = [], dtcCount = 0, milActive =
   if (damagePercentage >= 50 || criticalCount > 0) {
     grade = "critical";
     summary = both(
-      "KONDISI KRITIS: Tingkat kerusakan tinggi. Memerlukan penggantian part darurat.",
-      "CRITICAL CONDITION: High damage index. Emergency part replacement required.",
+      "KONDISI KRITIS: Tingkat kerusakan tinggi. Komponen harus segera diganti.",
+      "CRITICAL: Damage level is high. Parts must be replaced now.",
     );
   } else if (damagePercentage >= 25 || serviceCount > 0 || milActive) {
     grade = "service";
     summary = both(
-      "PERLU SERVIS: Terdeteksi malfungsi operasional dan kode kesalahan aktif.",
-      "SERVICE REQUIRED: Operational malfunction and active fault codes detected.",
+      "PERLU SERVIS: Ada gangguan operasional dan kode kesalahan aktif.",
+      "SERVICE NEEDED: An operational fault and active trouble codes were found.",
     );
   } else if (damagePercentage >= 10 || watchCount > 0) {
     grade = "watch";
     summary = both(
-      "PERHATIAN RINGAN: Beberapa parameter mendekati ambang batas toleransi.",
-      "ATTENTION: Minor parameter drift near threshold limits.",
+      "PERHATIAN RINGAN: Beberapa nilai mendekati batas toleransi.",
+      "MINOR ATTENTION: Some readings are close to the limit.",
     );
   } else {
     grade = "ok";
     summary = both(
-      "SISTEM PRIMA: Seluruh subsistem kendaraan dan modul ECU bekerja optimal.",
-      "OPTIMAL CONDITION: All vehicle subsystems and ECU modules operating within spec.",
+      "SISTEM PRIMA: Semua subsistem kendaraan dan modul ECU bekerja optimal.",
+      "SYSTEMS GOOD: All vehicle subsystems and ECU modules are working within spec.",
     );
   }
 
@@ -830,48 +833,48 @@ export function assessEcuCondition(info, dtcCount = 0, milActive = false, lang =
   if (voltage != null) {
     if (voltage >= 11.8 && voltage <= 14.8) {
       vStatus = "ok";
-      vText = both(`${voltage.toFixed(2)}V (Rel Tegangan Stabil)`, `${voltage.toFixed(2)}V (Voltage Rail Stable)`);
+      vText = both(`${voltage.toFixed(2)}V (Tegangan Stabil)`, `${voltage.toFixed(2)}V (Stable Voltage)`);
     } else if ((voltage >= 11.2 && voltage < 11.8) || (voltage > 14.8 && voltage <= 15.3)) {
       vStatus = "watch";
-      vText = both(`${voltage.toFixed(2)}V (Tegangan Fluktuatif)`, `${voltage.toFixed(2)}V (Voltage Rail Fluctuating)`);
+      vText = both(`${voltage.toFixed(2)}V (Tegangan Naik-Turun)`, `${voltage.toFixed(2)}V (Voltage Fluctuating)`);
     } else {
       vStatus = "service";
-      vText = both(`${voltage.toFixed(2)}V (Tegangan Kritis / Malfungsi Rel)`, `${voltage.toFixed(2)}V (Critical Voltage Rail)`);
+      vText = both(`${voltage.toFixed(2)}V (Tegangan Kritis)`, `${voltage.toFixed(2)}V (Critical Voltage)`);
     }
   } else {
-    vText = both("Rel Tegangan Normal Terbaca", "Normal Rail Voltage Detected");
+    vText = both("Tegangan normal terbaca", "Normal voltage detected");
   }
 
   const isMilOn = Boolean(info?.mil ?? milActive);
   const milStatus = isMilOn ? "service" : "ok";
   const milText = isMilOn
-    ? both("MIL AKTIF (Permintaan Lampu Check Engine Menyala)", "MIL ACTIVE (Check Engine Lamp Requested On)")
-    : both("MIL Nonaktif (Sistem Bebas Peringatan)", "MIL Inactive (Systems Normal)");
+    ? both("MIL aktif (lampu Check Engine menyala)", "MIL active (Check Engine light on)")
+    : both("MIL nonaktif (tidak ada peringatan)", "MIL off (no warning)");
 
   const countDtc = Number(info?.dtcCount ?? dtcCount ?? 0);
   let dtcStatus = "ok";
   let dtcText;
   if (countDtc === 0) {
     dtcStatus = "ok";
-    dtcText = both("0 DTC (Memori Bebas Kerusakan)", "0 DTC (Clean Fault Memory)");
+    dtcText = both("0 DTC (memori bersih)", "0 DTCs (memory clean)");
   } else if (countDtc <= 2) {
     dtcStatus = "watch";
-    dtcText = both(`${countDtc} DTC Tersimpan (Beban Memori Rendah)`, `${countDtc} DTC Stored (Low Memory Load)`);
+    dtcText = both(`${countDtc} DTC tersimpan (beban memori rendah)`, `${countDtc} DTCs stored (low memory load)`);
   } else {
     dtcStatus = "service";
-    dtcText = both(`${countDtc} DTC Tersimpan (Beban Memori Tinggi)`, `${countDtc} DTC Stored (High Memory Load)`);
+    dtcText = both(`${countDtc} DTC tersimpan (beban memori tinggi)`, `${countDtc} DTCs stored (high memory load)`);
   }
 
   const isOnline = info?.ecuOnline !== false;
   const commStatus = isOnline ? "ok" : "service";
   const protocolName = info?.protocol || "ISO 15765-4 (CAN 11/500)";
   const commText = isOnline
-    ? both(`Integritas Komunikasi 100% · ${protocolName}`, `100% Integrity · ${protocolName}`)
-    : both("ECU Offline / Tidak Merespons", "ECU Offline / No Response");
+    ? both(`Komunikasi lancar 100% · ${protocolName}`, `Communication OK 100% · ${protocolName}`)
+    : both("ECU offline / tidak merespons", "ECU offline / no response");
 
   const safetyText = both(
-    "100% Read-Only Safety Terjamin (Mode 01/03/07/09 Pasif, Tanpa Risiko Bricking)",
-    "100% Read-Only Safety Assured (Mode 01/03/07/09 Passive, Zero Bricking Risk)",
+    "Aman 100% read-only (mode 01/03/07/09 pasif, ECU tidak bisa rusak)",
+    "100% read-only safe (passive mode 01/03/07/09, no risk of bricking)",
   );
 
   let overallStatus = "ok";
@@ -882,8 +885,8 @@ export function assessEcuCondition(info, dtcCount = 0, milActive = false, lang =
   }
 
   const adviceText = both(
-    `Rel Voltase: ${vText.id} | ${milText.id} | ${dtcText.id} | ${commText.id} | ${safetyText.id}`,
-    `Voltage Rail: ${vText.en} | ${milText.en} | ${dtcText.en} | ${commText.en} | ${safetyText.en}`,
+    `Tegangan: ${vText.id} | MIL: ${milText.id} | DTC: ${dtcText.id} | Komunikasi: ${commText.id} | Keamanan: ${safetyText.id}`,
+    `Voltage: ${vText.en} | MIL: ${milText.en} | DTC: ${dtcText.en} | Communication: ${commText.en} | Safety: ${safetyText.en}`,
   );
 
   return {

@@ -54,14 +54,14 @@ function cleanErrorMessage(error, context = "") {
     ) {
         return lang === "id"
             ? "Koneksi ke adapter atau ECU terputus. Pastikan adapter terpasang rapat dan kontak kendaraan tetap ON."
-            : "Connection to adapter or ECU lost. Ensure adapter is firmly connected and vehicle ignition remains ON.";
+            : "Connection to the adapter or ECU was lost. Make sure the adapter is firmly connected and the ignition stays ON.";
     }
 
     // 2. Timeout / No response
     if (lower.includes("timeout") || lower.includes("adapter_timeout") || lower.includes("timed out") || lower.includes("no data")) {
         return lang === "id"
-            ? "Waktu tunggu habis. ECU belum memberikan respons."
-            : "Communication timed out. ECU did not respond.";
+            ? "ECU tidak merespons tepat waktu. Coba lagi."
+            : "The ECU did not respond in time. Try again.";
     }
 
     // 3. Busy port / Resource in use
@@ -74,37 +74,37 @@ function cleanErrorMessage(error, context = "") {
     // 4. File / Export / Permissions
     if (lower.includes("permission denied") || lower.includes("os error 13") || lower.includes("access denied") || lower.includes("export_io")) {
         return lang === "id"
-            ? "Akses penyimpanan file ditolak. Pastikan folder memiliki izin tulis."
-            : "Storage access denied. Ensure destination folder has write permissions.";
+            ? "Tidak bisa menyimpan file. Pastikan folder tujuan bisa ditulis."
+            : "Could not save the file. Make sure the destination folder is writable.";
     }
     if (lower.includes("no such file") || lower.includes("os error 2") || lower.includes("not found")) {
         return lang === "id"
             ? "Lokasi file atau folder penyimpanan tidak ditemukan."
-            : "Target file path or folder was not found.";
+            : "The file or folder was not found.";
     }
 
     // 5. Bluetooth / BLE
     if (lower.includes("bluetooth") || lower.includes("ble") || lower.includes("scan")) {
         return lang === "id"
             ? "Pemindaian Bluetooth gagal. Pastikan Bluetooth aktif dan izin perangkat diberikan."
-            : "Bluetooth scanning failed. Verify Bluetooth is enabled and permissions granted.";
+            : "Bluetooth scan failed. Check that Bluetooth is on and permission is granted.";
     }
 
     // 6. Codebase leaks (stack traces, paths, internal Rust symbols)
     if (raw.includes("::") || raw.includes("/") || raw.includes("\\") || raw.includes("line ") || raw.includes("at ")) {
         if (context === "export") {
             return lang === "id"
-                ? "Gagal menyimpan file laporan. Silakan periksa ruang disk dan coba lagi."
-                : "Failed to save report file. Please verify disk space and try again.";
+                ? "Laporan gagal disimpan. Cek ruang penyimpanan, lalu coba lagi."
+                : "Failed to save the report. Check the disk space and try again.";
         }
         if (context === "dtc") {
             return lang === "id"
                 ? "Gagal membaca kode kerusakan dari ECU. Periksa sambungan adapter."
-                : "Failed to read trouble codes from ECU. Check adapter connection.";
+                : "Could not read the trouble codes from the ECU. Check the adapter connection.";
         }
         return lang === "id"
-            ? "Operasi tidak dapat diselesaikan. Silakan coba kembali."
-            : "Operation could not be completed. Please try again.";
+            ? "Operasi gagal. Coba lagi."
+            : "The operation failed. Try again.";
     }
 
     return raw;
@@ -117,10 +117,10 @@ let pendingUpdate = null;
 function renderUpdateBanner(update) {
     const banner = $("#update-banner");
     $("#update-tag").textContent = `v${update.version}`;
-    $("#update-title").textContent = lang === "id" ? "Pembaruan Versi Baru Tersedia" : "New Version Available";
+    $("#update-title").textContent = lang === "id" ? "Versi Baru Tersedia" : "New Version Available";
     $("#update-notes").textContent =
         (update.body || "").trim() ||
-        (lang === "id" ? "Pembaruan performa dan diagnostik." : "Diagnostic and stability improvements.");
+        (lang === "id" ? "Perbaikan performa dan diagnostik." : "Performance and diagnostic fixes.");
     const installBtn = $("#update-download-btn");
     installBtn.disabled = false;
     installBtn.textContent = lang === "id" ? "Pasang & Mulai Ulang" : "Install & Restart";
@@ -162,7 +162,7 @@ async function checkForUpdates(manual = false) {
     }
     try {
         if (manual && versionBtn) {
-            versionBtn.textContent = lang === "id" ? "Memeriksa..." : "Checking...";
+            versionBtn.textContent = lang === "id" ? "Memeriksa…" : "Checking…";
         }
         const update = await updater.check();
         if (update) {
@@ -172,7 +172,7 @@ async function checkForUpdates(manual = false) {
                 showToast(lang === "id" ? `Versi baru ditemukan: v${update.version}` : `New version found: v${update.version}`);
             }
         } else if (manual) {
-            showToast(lang === "id" ? "Anda sudah memakai versi terbaru." : "You are on the latest version.");
+            showToast(lang === "id" ? "Aplikasi sudah memakai versi terbaru." : "You are on the latest version.");
         }
     } catch {
         if (manual) {
@@ -997,27 +997,27 @@ function renderVehicle() {
         healthGrid.innerHTML = "";
         const items = [
             {
-                title: lang === "id" ? "Stabilitas Rel Tegangan" : "Voltage Rail Stability",
+                title: lang === "id" ? "Stabilitas Tegangan" : "Voltage Stability",
                 value: ecuCondition.details.voltage.text,
                 status: ecuCondition.details.voltage.status,
             },
             {
-                title: lang === "id" ? "Status Permintaan MIL" : "MIL Request Status",
+                title: lang === "id" ? "Status Lampu MIL" : "MIL Light Status",
                 value: ecuCondition.details.mil.text,
                 status: ecuCondition.details.mil.status,
             },
             {
-                title: lang === "id" ? "Beban Memori DTC" : "DTC Memory Load",
+                title: lang === "id" ? "Memori DTC" : "DTC Memory",
                 value: ecuCondition.details.dtc.text,
                 status: ecuCondition.details.dtc.status,
             },
             {
-                title: lang === "id" ? "Integritas Komunikasi" : "Communication Integrity",
+                title: lang === "id" ? "Kualitas Komunikasi" : "Communication Quality",
                 value: ecuCondition.details.comm.text,
                 status: ecuCondition.details.comm.status,
             },
             {
-                title: lang === "id" ? "Jaminan Keselamatan" : "Safety Assurance",
+                title: lang === "id" ? "Keamanan" : "Safety",
                 value: ecuCondition.details.safety,
                 status: "ok",
             },
@@ -1046,8 +1046,8 @@ function renderVehicle() {
         if (anomalies.length > 0) {
             anomBox.className = "anomaly-box";
             anomTitle.textContent = lang === "id"
-                ? `Terdeteksi ${anomalies.length} Anomali Sensor`
-                : `${anomalies.length} Sensor Anomaly(ies) Detected`;
+                ? `${anomalies.length} Anomali Sensor Ditemukan`
+                : `${anomalies.length} Sensor Anomalies Found`;
             anomDesc.innerHTML = "";
             for (const a of anomalies) {
                 const p = document.createElement("p");
@@ -1416,7 +1416,7 @@ function renderBrandOptions() {
     brandSelect.innerHTML = "";
     const pickBrand = document.createElement("option");
     pickBrand.value = "";
-    pickBrand.textContent = lang === "id" ? "— Pilih merk —" : "— Select make —";
+    pickBrand.textContent = lang === "id" ? "— Pilih merek —" : "— Select make —";
     brandSelect.append(pickBrand);
     for (const brand of brandsFor(profile.type)) {
         const option = document.createElement("option");
@@ -1647,7 +1647,7 @@ async function exportData() {
     const button = $("#export-btn");
     button.disabled = true;
     const origText = button.textContent;
-    button.textContent = lang === "id" ? "Mengekspor..." : "Exporting...";
+    button.textContent = lang === "id" ? "Mengekspor…" : "Exporting…";
     try {
         let report = dtcReport;
         if (!report) {
@@ -1681,8 +1681,8 @@ async function exportData() {
         if (!info) {
             showToast(
                 lang === "id"
-                    ? "Koneksi terputus, namun data telemetri terakhir berhasil diekspor."
-                    : "Connection lost, but latest telemetry snapshot was successfully exported."
+                    ? "Koneksi terputus. Data terakhir berhasil diekspor."
+                    : "Connection lost. The latest data was exported successfully."
             );
         } else {
             showToast(tr("toast.exportOk", { path }));

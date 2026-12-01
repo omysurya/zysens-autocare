@@ -1780,3 +1780,13 @@ input:focus-visible, select:focus-visible { outline: none; }
 .pill-btn { min-height: 32px; padding: 4px 12px; }
 .sensor-search-box { min-height: 40px; }
 .sensor-search-box input { min-height: 0; }
+
+/* Action buttons in one horizontal row */
+.btn-row { display: flex; flex-wrap: nowrap; gap: 8px; }
+.btn-row .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+.btn-row .btn span { overflow: hidden; text-overflow: ellipsis; }
+.btn-row .btn svg { flex: none; }
+@media (max-width: 640px) {
+  .btn-row .btn { flex-direction: column; gap: 4px; padding-top: 8px; padding-bottom: 8px; font-size: 13px; white-space: normal; text-align: center; }
+  .btn-row .btn span { overflow: visible; }
+}

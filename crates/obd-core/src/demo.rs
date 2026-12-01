@@ -7,11 +7,18 @@ use crate::transport::Transport;
 
 const DEMO_VIN: &str = "MR0B1R72523456789";
 const DEMO_CALIBRATION: &str = "89663-0D010";
+const DEMO_MOTO_VIN: &str = "MH1JM2310PK123456";
+const DEMO_MOTO_CALIBRATION: &str = "DEMO-MOTO-ECU";
 
 const DEMO_PIDS: &[u8] = &[
     0x01, 0x04, 0x05, 0x06, 0x07, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x14, 0x1F, 0x20,
     0x21, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x45, 0x46,
     0x47, 0x49, 0x4A, 0x4C, 0x51, 0x52, 0x5C, 0x5E, 0x61, 0x62, 0x63, 0x64, 0xA6,
+];
+
+/// Motorcycles report far fewer PIDs than cars.
+const DEMO_MOTO_PIDS: &[u8] = &[
+    0x01, 0x04, 0x05, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x11, 0x1F, 0x20, 0x2F, 0x33, 0x40, 0x42, 0x46,
 ];
 
 /// Offline adapter used by the "Demo" button. It answers like a generic
@@ -20,14 +27,29 @@ pub struct DemoTransport {
     start: Instant,
     pending: VecDeque<u8>,
     dtc_cleared: bool,
+    motor: bool,
 }
 
 impl DemoTransport {
     pub fn new() -> Self {
+        Self::with_vehicle(false)
+    }
+
+    /// Simulated ECU of a motorcycle (`true`) or a car (`false`).
+    pub fn with_vehicle(motor: bool) -> Self {
         Self {
             start: Instant::now(),
             pending: VecDeque::new(),
             dtc_cleared: false,
+            motor,
+        }
+    }
+
+    fn pids(&self) -> &'static [u8] {
+        if self.motor {
+            DEMO_MOTO_PIDS
+        } else {
+            DEMO_PIDS
         }
     }
 
@@ -36,11 +58,11 @@ impl DemoTransport {
         match command {
             "ATZ" | "ATI" => "ELM327 v1.5".into(),
             "ATE0" | "ATL0" | "ATS0" | "ATH0" | "ATSP0" => "OK".into(),
-            "ATDPN" => "A6".into(),
+            "ATDPN" => if self.motor { "A5" } else { "A6" }.into(),
             "ATRV" => format!("{:.1}V", 13.9 + 0.1 * (elapsed * 0.5).sin()),
-            "0100" => format!("41 00 {}", to_hex(&bitmap(0x00))),
-            "0120" => format!("41 20 {}", to_hex(&bitmap(0x20))),
-            "0140" => format!("41 40 {}", to_hex(&bitmap(0x40))),
+            "0100" => format!("41 00 {}", to_hex(&bitmap(self.pids(), 0x00))),
+            "0120" => format!("41 20 {}", to_hex(&bitmap(self.pids(), 0x20))),
+            "0140" => format!("41 40 {}", to_hex(&bitmap(self.pids(), 0x40))),
             "0101" => {
                 if self.dtc_cleared {
                     "41 01 00 07 65 00".into()
@@ -48,12 +70,22 @@ impl DemoTransport {
                     "41 01 81 07 65 00".into()
                 }
             }
-            "0902" => format!(
-                "0: 49 02 01 {}\r1: {}",
-                to_hex(&DEMO_VIN.as_bytes()[..7]),
-                to_hex(&DEMO_VIN.as_bytes()[7..])
-            ),
-            "0904" => format!("49 04 01 {}", to_hex(DEMO_CALIBRATION.as_bytes())),
+            "0902" => {
+                let vin = if self.motor { DEMO_MOTO_VIN } else { DEMO_VIN };
+                format!(
+                    "0: 49 02 01 {}\r1: {}",
+                    to_hex(&vin.as_bytes()[..7]),
+                    to_hex(&vin.as_bytes()[7..])
+                )
+            }
+            "0904" => {
+                let cal = if self.motor {
+                    DEMO_MOTO_CALIBRATION
+                } else {
+                    DEMO_CALIBRATION
+                };
+                format!("49 04 01 {}", to_hex(cal.as_bytes()))
+            }
             "03" => {
                 if self.dtc_cleared {
                     "43 00 00 00 00 00 00".into()
@@ -61,6 +93,12 @@ impl DemoTransport {
                     "43 01 33 00 00 00 00".into()
                 }
             }
+            "020200" => "42 02 00 01 33".into(),
+            "020000" => "42 00 00 18 18 00 00".into(),
+            "020400" => "42 04 00 5A".into(),
+            "020500" => "42 05 00 80".into(),
+            "020C00" => "42 0C 00 1A F8".into(),
+            "020D00" => "42 0D 00 28".into(),
             "06" => "46 01 7F 00 00\r46 03 12 34 00".into(),
             "07" => "47 00 00 00 00 00 00".into(),
             "0A" => "4A 00 00 00 00 00 00".into(),
@@ -82,11 +120,18 @@ impl DemoTransport {
     }
 
     fn pid_data(&self, pid: u8, elapsed: f64) -> Option<Vec<u8>> {
-        let rpm = 800.0 + 700.0 * (0.5 + 0.5 * (elapsed * 0.9).sin());
-        let load = 20.0 + 30.0 * (rpm - 800.0) / 700.0;
-        let throttle = 12.0 + 15.0 * (rpm - 800.0) / 700.0;
+        // (idle rpm, rpm span, top speed km/h)
+        let (idle, span, top_speed) = if self.motor {
+            (1300.0, 7700.0, 110.0)
+        } else {
+            (800.0, 700.0, 45.0)
+        };
+        let rpm = idle + span * (0.5 + 0.5 * (elapsed * 0.9).sin());
+        let n = (rpm - idle) / span;
+        let load = 20.0 + 30.0 * n;
+        let throttle = 12.0 + 15.0 * n;
         let maf = 2.2 + rpm / 1000.0 * 2.0;
-        let map = 32.0 + 25.0 * (rpm - 800.0) / 700.0;
+        let map = 32.0 + 25.0 * n;
         let timing = 12.0 + 10.0 * (elapsed * 0.6).sin();
         let stft = 2.5 * (elapsed * 0.4).sin();
         let ltft = 1.5 * (elapsed * 0.1).sin();
@@ -99,7 +144,7 @@ impl DemoTransport {
             0x0A => vec![pct(42.0)],
             0x0B => vec![map.round() as u8],
             0x0C => be16(rpm * 4.0).to_vec(),
-            0x0D => vec![((rpm - 800.0) / 700.0 * 45.0).round() as u8],
+            0x0D => vec![(n * top_speed).round() as u8],
             0x0E => vec![((timing + 64.0) * 2.0).round() as u8],
             0x0F => vec![temp(34.0 + 3.0 * (elapsed * 0.05).sin())],
             0x10 => be16(maf * 100.0).to_vec(),
@@ -110,7 +155,7 @@ impl DemoTransport {
             0x2F => vec![pct(62.0)],
             0x31 => be16(1200.0 + elapsed * 0.01).to_vec(),
             0x33 => vec![101],
-            0x3C => be16((420.0 + 80.0 * (rpm - 800.0) / 700.0 + 40.0) * 10.0).to_vec(),
+            0x3C => be16((420.0 + 80.0 * n + 40.0) * 10.0).to_vec(),
             0x3D => be16((300.0 + 40.0 + 40.0) * 10.0).to_vec(),
             0x3E => be16((300.0 + 40.0 + 40.0) * 10.0).to_vec(),
             0x3F => be16((300.0 + 40.0 + 40.0) * 10.0).to_vec(),
@@ -166,9 +211,9 @@ impl Transport for DemoTransport {
     }
 }
 
-fn bitmap(base: u8) -> [u8; 4] {
+fn bitmap(pids: &[u8], base: u8) -> [u8; 4] {
     let mut bytes = [0u8; 4];
-    for pid in DEMO_PIDS {
+    for pid in pids {
         if *pid > base && *pid <= base.saturating_add(32) {
             let index = (*pid - base - 1) as usize;
             bytes[index / 8] |= 0x80 >> (index % 8);
@@ -211,5 +256,18 @@ mod tests {
         assert_eq!(elm.read_mode06().unwrap().len(), 2);
         assert!(elm.read_pid(0x44).unwrap().unwrap() > 0.0);
         assert!(elm.info().supported.contains(&"52".to_string()));
+    }
+
+    #[test]
+    fn demo_motorcycle_has_own_identity_and_rpm_range() {
+        let mut elm =
+            Elm327::init(Box::new(DemoTransport::with_vehicle(true)), "demo", "demo").unwrap();
+        let info = elm.info();
+        assert!(info.ecu_online);
+        assert_eq!(info.vin.as_deref(), Some(DEMO_MOTO_VIN));
+        assert!(info.supported.contains(&"0C".to_string()));
+        assert!(!info.supported.contains(&"52".to_string()));
+        assert!(elm.read_pid(0x0C).unwrap().unwrap() >= 1300.0);
+        assert!(elm.read_pid(0x0D).unwrap().unwrap() <= 110.0);
     }
 }

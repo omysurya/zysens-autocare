@@ -1,8 +1,14 @@
-const RPM_MAX = 7000;
+let RPM_MAX = 7000;
+let RPM_REDLINE = 6000;
+/** Car: 7000/6000. Motorcycle: 14000/12000. */
+export function setRpmScale(max, redline) {
+    RPM_MAX = max;
+    RPM_REDLINE = redline;
+}
 const SPEED_MAX = 180;
 const HISTORY = 120;
-const FONT_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
-const FONT_MONO = '"SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
+const FONT_SANS = 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const FONT_MONO = '"JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
 export class RpmGauge {
     canvas;
     engineText;
@@ -109,32 +115,23 @@ export class RpmGauge {
         const value = this.currentValue;
         const ratio = value == null ? 0 : Math.max(0, Math.min(1, value / RPM_MAX));
         const peakRatio = Math.max(0, Math.min(1, this.peakValue / RPM_MAX));
-        const thickness = Math.max(10, size * 0.038);
-        // Inner subtle radial gradient glow behind gauge dial
-        const dialGradient = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.15);
-        dialGradient.addColorStop(0, "rgba(14, 28, 40, 0.45)");
-        dialGradient.addColorStop(0.7, "rgba(8, 16, 24, 0.2)");
-        dialGradient.addColorStop(1, "transparent");
-        ctx.fillStyle = dialGradient;
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
-        ctx.fill();
+        const thickness = Math.max(10, size * 0.05);
         // Background track
         ctx.lineCap = "round";
-        ctx.strokeStyle = "rgba(28, 48, 64, 0.4)";
+        ctx.strokeStyle = "rgba(237, 232, 224, 0.07)";
         ctx.lineWidth = thickness;
         ctx.beginPath();
         ctx.arc(cx, cy, radius, start, start + sweep);
         ctx.stroke();
         // Outer subtle ring
-        ctx.strokeStyle = "rgba(45, 75, 96, 0.25)";
+        ctx.strokeStyle = "rgba(237, 232, 224, 0.1)";
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, radius + thickness * 0.9, start - 0.05, start + sweep + 0.05);
         ctx.stroke();
         // Redline zone warning arc (6000 - 7000 RPM)
-        const redlineStartAngle = start + sweep * (6000 / RPM_MAX);
-        ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+        const redlineStartAngle = start + sweep * (RPM_REDLINE / RPM_MAX);
+        ctx.strokeStyle = "rgba(214, 96, 107, 0.85)";
         ctx.lineWidth = Math.max(3, size * 0.012);
         ctx.beginPath();
         ctx.arc(cx, cy, radius + thickness * 0.9, redlineStartAngle, start + sweep);
@@ -142,7 +139,7 @@ export class RpmGauge {
         // Peak hold indicator tick
         if (peakRatio > 0.05) {
             const peakAngle = start + sweep * peakRatio;
-            ctx.strokeStyle = "rgba(245, 158, 11, 0.95)";
+            ctx.strokeStyle = "rgba(237, 232, 224, 0.8)";
             ctx.lineWidth = Math.max(2.5, size * 0.01);
             ctx.beginPath();
             const pIn = radius - thickness * 0.7;
@@ -153,15 +150,8 @@ export class RpmGauge {
         }
         // Active illuminated gradient progress arc
         if (ratio > 0.005) {
-            const activeGradient = ctx.createLinearGradient(cx - radius, cy + radius * 0.5, cx + radius, cy - radius * 0.5);
-            activeGradient.addColorStop(0, "#06b6d4"); // Electric cyan
-            activeGradient.addColorStop(0.5, "#10b981"); // Vibrant emerald
-            activeGradient.addColorStop(0.8, "#f59e0b"); // Amber
-            activeGradient.addColorStop(1, "#ef4444"); // Redline crimson
             ctx.save();
-            ctx.shadowColor = ratio > 0.85 ? "rgba(239, 68, 68, 0.6)" : "rgba(6, 182, 212, 0.5)";
-            ctx.shadowBlur = Math.max(8, size * 0.035);
-            ctx.strokeStyle = activeGradient;
+            ctx.strokeStyle = ratio > RPM_REDLINE / RPM_MAX ? "#d6606b" : "#f0a04b";
             ctx.lineWidth = thickness;
             ctx.beginPath();
             ctx.arc(cx, cy, radius, start, start + sweep * ratio);
@@ -171,27 +161,30 @@ export class RpmGauge {
         // Dial Ticks and Numbers
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        // Minor ticks (every 200 RPM, total 35 divisions)
-        for (let sub = 0; sub <= 35; sub += 1) {
+        const majors = RPM_MAX / 1000;
+        const divisions = majors * 5;
+        const labelStep = majors > 8 ? 2 : 1;
+        // Minor ticks (5 per 1000 RPM)
+        for (let sub = 0; sub <= divisions; sub += 1) {
             if (sub % 5 === 0)
                 continue; // Major tick takes this spot
-            const angle = start + sweep * (sub / 35);
+            const angle = start + sweep * (sub / divisions);
             const inner = radius - size * 0.025;
             const outer = radius - size * 0.005;
-            ctx.strokeStyle = sub >= 30 ? "rgba(239, 68, 68, 0.5)" : "rgba(90, 125, 145, 0.35)";
+            ctx.strokeStyle = sub >= (RPM_REDLINE / 1000) * 5 ? "rgba(214, 96, 107, 0.5)" : "rgba(237, 232, 224, 0.18)";
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
             ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
             ctx.stroke();
         }
-        // Major ticks (0 to 7 x1000 RPM)
-        for (let tick = 0; tick <= 7; tick += 1) {
-            const angle = start + sweep * (tick / 7);
+        // Major ticks (x1000 RPM)
+        for (let tick = 0; tick <= majors; tick += 1) {
+            const angle = start + sweep * (tick / majors);
             const inner = radius - size * 0.055;
             const outer = radius + size * 0.005;
-            const isRedline = tick >= 6;
-            ctx.strokeStyle = isRedline ? "rgba(244, 63, 94, 0.95)" : "rgba(148, 185, 204, 0.75)";
+            const isRedline = tick >= RPM_REDLINE / 1000;
+            ctx.strokeStyle = isRedline ? "rgba(214, 96, 107, 0.95)" : "rgba(237, 232, 224, 0.5)";
             ctx.lineWidth = isRedline ? 2.5 : 2;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
@@ -199,16 +192,16 @@ export class RpmGauge {
             ctx.stroke();
             // Number labels
             const labelRadius = radius - size * 0.115;
-            ctx.fillStyle = isRedline ? "#fda4af" : "#94a3b8";
-            ctx.font = `700 ${Math.round(size * 0.038)}px ${FONT_SANS}`;
-            ctx.fillText(String(tick), cx + Math.cos(angle) * labelRadius, cy + Math.sin(angle) * labelRadius);
+            ctx.fillStyle = isRedline ? "#e8939a" : "#bbb6ae";
+            ctx.font = `500 ${Math.round(size * 0.05)}px ${FONT_SANS}`;
+            if (tick % labelStep === 0) {
+                ctx.fillText(String(tick), cx + Math.cos(angle) * labelRadius, cy + Math.sin(angle) * labelRadius);
+            }
         }
         // Center Needle
         const needleAngle = start + sweep * ratio;
         ctx.save();
-        ctx.shadowColor = ratio > 0.85 ? "rgba(244, 63, 94, 0.7)" : "rgba(255, 255, 255, 0.4)";
-        ctx.shadowBlur = 6;
-        ctx.strokeStyle = "#f8fafc";
+        ctx.strokeStyle = "#ece8e1";
         ctx.lineWidth = Math.max(3, size * 0.012);
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -219,27 +212,27 @@ export class RpmGauge {
         // Center Hub (layered bezel)
         const hubOuter = Math.max(7, size * 0.035);
         const hubInner = Math.max(3.5, size * 0.016);
-        ctx.fillStyle = "#0f1c26";
+        ctx.fillStyle = "#19191b";
         ctx.beginPath();
         ctx.arc(cx, cy, hubOuter, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.4)";
+        ctx.strokeStyle = "rgba(237, 232, 224, 0.25)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
-        ctx.fillStyle = ratio > 0.85 ? "#f43f5e" : "#00f2fe";
+        ctx.fillStyle = ratio > RPM_REDLINE / RPM_MAX ? "#d6606b" : "#f0a04b";
         ctx.beginPath();
         ctx.arc(cx, cy, hubInner, 0, Math.PI * 2);
         ctx.fill();
         // Digital RPM Readout (large, high contrast, tabular)
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = `800 ${Math.round(size * 0.13)}px ${FONT_SANS}`;
+        ctx.fillStyle = "#ece8e1";
+        ctx.font = `600 ${Math.round(size * 0.13)}px ${FONT_SANS}`;
         ctx.fillText(value == null ? "--" : Math.round(value).toString(), cx, cy + size * 0.17);
         // RPM unit & Engine tag
-        ctx.fillStyle = "#38bdf8";
-        ctx.font = `700 ${Math.round(size * 0.034)}px ${FONT_MONO}`;
+        ctx.fillStyle = "#bbb6ae";
+        ctx.font = `500 ${Math.round(size * 0.045)}px ${FONT_MONO}`;
         ctx.fillText("RPM", cx, cy + size * 0.245);
-        ctx.fillStyle = "#64748b";
-        ctx.font = `600 ${Math.round(size * 0.027)}px ${FONT_SANS}`;
+        ctx.fillStyle = "#98938b";
+        ctx.font = `500 ${Math.round(size * 0.04)}px ${FONT_SANS}`;
         ctx.fillText(this.engineText(), cx, cy + size * 0.31);
     }
 }
@@ -313,7 +306,7 @@ export class HistoryChart {
         const height = this.height;
         ctx.clearRect(0, 0, width, height);
         // Grid lines (horizontal & subtle vertical divisions)
-        ctx.strokeStyle = "rgba(71, 85, 105, 0.16)";
+        ctx.strokeStyle = "rgba(237, 232, 224, 0.06)";
         ctx.lineWidth = 1;
         for (let line = 0; line <= 4; line += 1) {
             const y = Math.round(8 + ((height - 20) * line) / 4);
@@ -330,8 +323,8 @@ export class HistoryChart {
             ctx.stroke();
         }
         if (this.rpm.length < 2) {
-            ctx.fillStyle = "#64748b";
-            ctx.font = `600 13px ${FONT_SANS}`;
+            ctx.fillStyle = "#98938b";
+            ctx.font = `500 14px ${FONT_SANS}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
             ctx.fillText(this.waitingText(), width / 2, height / 2);
@@ -346,9 +339,9 @@ export class HistoryChart {
         const ySpeed = (val) => padTop + innerH - (Math.max(0, Math.min(SPEED_MAX, val)) / SPEED_MAX) * innerH;
         // RPM Gradient Area Fill
         const rpmGradient = ctx.createLinearGradient(0, padTop, 0, height - padBot);
-        rpmGradient.addColorStop(0, "rgba(45, 212, 191, 0.32)");
-        rpmGradient.addColorStop(0.7, "rgba(45, 212, 191, 0.05)");
-        rpmGradient.addColorStop(1, "rgba(45, 212, 191, 0)");
+        rpmGradient.addColorStop(0, "rgba(240, 160, 75, 0.2)");
+        rpmGradient.addColorStop(0.7, "rgba(240, 160, 75, 0.04)");
+        rpmGradient.addColorStop(1, "rgba(240, 160, 75, 0)");
         ctx.beginPath();
         ctx.moveTo(x(0), height - padBot);
         for (let i = 0; i < count; i += 1) {
@@ -358,11 +351,9 @@ export class HistoryChart {
         ctx.closePath();
         ctx.fillStyle = rpmGradient;
         ctx.fill();
-        // RPM Line with glow
+        // RPM line
         ctx.save();
-        ctx.shadowColor = "rgba(45, 212, 191, 0.5)";
-        ctx.shadowBlur = 6;
-        ctx.strokeStyle = "#2dd4bf";
+        ctx.strokeStyle = "#f0a04b";
         ctx.lineWidth = 2.2;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
@@ -377,11 +368,9 @@ export class HistoryChart {
         }
         ctx.stroke();
         ctx.restore();
-        // Speed Line with glow
+        // Speed line
         ctx.save();
-        ctx.shadowColor = "rgba(245, 158, 11, 0.4)";
-        ctx.shadowBlur = 4;
-        ctx.strokeStyle = "#fbbf24";
+        ctx.strokeStyle = "#bbb6ae";
         ctx.lineWidth = 1.8;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
@@ -403,12 +392,12 @@ export class HistoryChart {
             const lyRpm = yRpm(this.rpm[lastIdx]);
             const lySpeed = ySpeed(this.speed[lastIdx]);
             // RPM marker
-            ctx.fillStyle = "#2dd4bf";
+            ctx.fillStyle = "#f0a04b";
             ctx.beginPath();
             ctx.arc(lx, lyRpm, 3.5, 0, Math.PI * 2);
             ctx.fill();
             // Speed marker
-            ctx.fillStyle = "#fbbf24";
+            ctx.fillStyle = "#bbb6ae";
             ctx.beginPath();
             ctx.arc(lx, lySpeed, 3, 0, Math.PI * 2);
             ctx.fill();

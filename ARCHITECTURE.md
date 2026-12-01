@@ -154,8 +154,8 @@ Agar aplikasi dan installer tidak ditandai sebagai program yang mencurigakan (*u
 ### B. Windows (Microsoft SmartScreen & UAC Mitigation)
 - **NSIS `currentUser` Mode**: Installer dikonfigurasi untuk pemasangan per-user (`%LOCALAPPDATA%\Programs`) tanpa meminta eskalasi Administrator (*UAC elevation prompt*). Pemasangan non-elevated meminimalkan resistensi reputasi pada Windows Defender SmartScreen.
 - **Metadata PE Binary Lengkap**: Header binary disematkan informasi resmi:
-  - `Publisher`: "ZySens Autocare"
-  - `LegalCopyright`: "Copyright © 2024-2026 ZySens Autocare"
+  - `Publisher`: "ZySens Labs"
+  - `LegalCopyright`: "Copyright © 2026 ZySens Labs"
   - `FileDescription`: "ZySens Autocare — multi-vehicle OBD-II diagnostic tool"
   - `Version`: `1.0.0`
   - Ikon resolusi tinggi berformat `.ico` multi-layer (16x16 hingga 256x256).

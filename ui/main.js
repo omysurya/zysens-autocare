@@ -16,6 +16,7 @@ import {
   listSerialPorts,
   readDtcs,
   readMode06,
+  readFreezeFrame,
   readPids,
   refreshEcu,
   scanBle,
@@ -24,10 +25,11 @@ import {
   setWindowTitle,
 } from "./api.js";
 import { describeDtc } from "./dtc.js";
-import { HistoryChart, RpmGauge } from "./gauge.js";
+import { HistoryChart, RpmGauge, setRpmScale } from "./gauge.js";
 import { t } from "./i18n.js";
+import { createMotionIcon, setMotion } from "./motion.js";
 import { FIXED_PIDS, PID_BY_ID, PID_CATALOG, formatValue, pidLabel } from "./pids.js";
-import { BRANDS, VEHICLE_YEARS, decodeVin, describeCalibration, suggestEngine } from "./vehicles.js";
+import { VEHICLE_YEARS, brandsFor, decodeVin, describeCalibration, suggestEngine } from "./vehicles.js";
 let lang = localStorage.getItem("obd.lang") === "en" ? "en" : "id";
 const tr = (key, vars) => t(lang, key, vars);
 function cleanErrorMessage(error, context = "") {
@@ -52,14 +54,14 @@ function cleanErrorMessage(error, context = "") {
     ) {
         return lang === "id"
             ? "Koneksi ke adapter atau ECU terputus. Pastikan adapter terpasang rapat dan kontak kendaraan tetap ON."
-            : "Connection to adapter or ECU lost. Ensure adapter is firmly connected and vehicle ignition remains ON.";
+            : "Connection to the adapter or ECU was lost. Make sure the adapter is firmly connected and the ignition stays ON.";
     }
 
     // 2. Timeout / No response
     if (lower.includes("timeout") || lower.includes("adapter_timeout") || lower.includes("timed out") || lower.includes("no data")) {
         return lang === "id"
-            ? "Waktu tunggu habis. ECU belum memberikan respons."
-            : "Communication timed out. ECU did not respond.";
+            ? "ECU tidak merespons tepat waktu. Coba lagi."
+            : "The ECU did not respond in time. Try again.";
     }
 
     // 3. Busy port / Resource in use
@@ -72,37 +74,37 @@ function cleanErrorMessage(error, context = "") {
     // 4. File / Export / Permissions
     if (lower.includes("permission denied") || lower.includes("os error 13") || lower.includes("access denied") || lower.includes("export_io")) {
         return lang === "id"
-            ? "Akses penyimpanan file ditolak. Pastikan folder memiliki izin tulis."
-            : "Storage access denied. Ensure destination folder has write permissions.";
+            ? "Tidak bisa menyimpan file. Pastikan folder tujuan bisa ditulis."
+            : "Could not save the file. Make sure the destination folder is writable.";
     }
     if (lower.includes("no such file") || lower.includes("os error 2") || lower.includes("not found")) {
         return lang === "id"
             ? "Lokasi file atau folder penyimpanan tidak ditemukan."
-            : "Target file path or folder was not found.";
+            : "The file or folder was not found.";
     }
 
     // 5. Bluetooth / BLE
     if (lower.includes("bluetooth") || lower.includes("ble") || lower.includes("scan")) {
         return lang === "id"
             ? "Pemindaian Bluetooth gagal. Pastikan Bluetooth aktif dan izin perangkat diberikan."
-            : "Bluetooth scanning failed. Verify Bluetooth is enabled and permissions granted.";
+            : "Bluetooth scan failed. Check that Bluetooth is on and permission is granted.";
     }
 
     // 6. Codebase leaks (stack traces, paths, internal Rust symbols)
     if (raw.includes("::") || raw.includes("/") || raw.includes("\\") || raw.includes("line ") || raw.includes("at ")) {
         if (context === "export") {
             return lang === "id"
-                ? "Gagal menyimpan file laporan. Silakan periksa ruang disk dan coba lagi."
-                : "Failed to save report file. Please verify disk space and try again.";
+                ? "Laporan gagal disimpan. Cek ruang penyimpanan, lalu coba lagi."
+                : "Failed to save the report. Check the disk space and try again.";
         }
         if (context === "dtc") {
             return lang === "id"
                 ? "Gagal membaca kode kerusakan dari ECU. Periksa sambungan adapter."
-                : "Failed to read trouble codes from ECU. Check adapter connection.";
+                : "Could not read the trouble codes from the ECU. Check the adapter connection.";
         }
         return lang === "id"
-            ? "Operasi tidak dapat diselesaikan. Silakan coba kembali."
-            : "Operation could not be completed. Please try again.";
+            ? "Operasi gagal. Coba lagi."
+            : "The operation failed. Try again.";
     }
 
     return raw;
@@ -115,10 +117,10 @@ let pendingUpdate = null;
 function renderUpdateBanner(update) {
     const banner = $("#update-banner");
     $("#update-tag").textContent = `v${update.version}`;
-    $("#update-title").textContent = lang === "id" ? "Pembaruan Versi Baru Tersedia" : "New Version Available";
+    $("#update-title").textContent = lang === "id" ? "Versi Baru Tersedia" : "New Version Available";
     $("#update-notes").textContent =
         (update.body || "").trim() ||
-        (lang === "id" ? "Pembaruan performa dan diagnostik." : "Diagnostic and stability improvements.");
+        (lang === "id" ? "Perbaikan performa dan diagnostik." : "Performance and diagnostic fixes.");
     const installBtn = $("#update-download-btn");
     installBtn.disabled = false;
     installBtn.textContent = lang === "id" ? "Pasang & Mulai Ulang" : "Install & Restart";
@@ -160,7 +162,7 @@ async function checkForUpdates(manual = false) {
     }
     try {
         if (manual && versionBtn) {
-            versionBtn.textContent = lang === "id" ? "Memeriksa..." : "Checking...";
+            versionBtn.textContent = lang === "id" ? "Memeriksa…" : "Checking…";
         }
         const update = await updater.check();
         if (update) {
@@ -170,7 +172,7 @@ async function checkForUpdates(manual = false) {
                 showToast(lang === "id" ? `Versi baru ditemukan: v${update.version}` : `New version found: v${update.version}`);
             }
         } else if (manual) {
-            showToast(lang === "id" ? "Anda sudah memakai versi terbaru." : "You are on the latest version.");
+            showToast(lang === "id" ? "Aplikasi sudah memakai versi terbaru." : "You are on the latest version.");
         }
     } catch {
         if (manual) {
@@ -190,10 +192,13 @@ const $ = (selector) => {
     return element;
 };
 let profile = loadProfile();
+// Declared before RpmGauge: its engine-label callback runs during construction.
+let info = null;
+let demoVehicle = null;
 const gauge = new RpmGauge($("#rpm-gauge"), () => engineName());
 const chart = new HistoryChart($("#history-chart"), () => tr("chart.waiting"));
-let info = null;
 let dtcReport = null;
+let freezeFrame = null;
 let supported = new Set();
 const values = new Map();
 const rawValues = new Map();
@@ -206,6 +211,11 @@ let pollBusy = false;
 let errorStreak = 0;
 let toastTimer;
 let lastTransport = "ble";
+// Must match DEMO_MOTO_VIN in obd-core/src/demo.rs.
+const DEMO_MOTO_VIN = "MH1JM2310PK123456";
+function activeType() {
+    return info?.mode === "demo" && demoVehicle ? demoVehicle : profile.type;
+}
 let sampleTimes = [];
 let lastHzUpdate = 0;
 let sensorSearchQuery = "";
@@ -216,6 +226,7 @@ function loadProfile() {
         if (raw) {
             const parsed = JSON.parse(raw);
             return {
+                type: parsed.type === "motor" ? "motor" : "car",
                 brand: parsed.brand ?? "",
                 model: parsed.model ?? "",
                 year: parsed.year ?? null,
@@ -227,26 +238,48 @@ function loadProfile() {
     catch {
         // Profil lama yang rusak diabaikan.
     }
-    return { brand: "", model: "", year: null, vin: "", engine: "" };
+    return { type: "car", brand: "", model: "", year: null, vin: "", engine: "" };
+}
+// Demo uses its own identity: never show the saved profile (e.g. a Yaris) on a motorcycle demo.
+function shownProfile() {
+    if (info?.mode !== "demo" || !demoVehicle) {
+        return profile;
+    }
+    const decoded = info.vin ? decodeVin(info.vin) : null;
+    const motor = demoVehicle === "motor";
+    return {
+        ...profile,
+        brand: decoded?.brand ?? "",
+        model: motor ? "Vario 160" : "Vios",
+        year: decoded?.year ?? null,
+        engine: motor ? "eSP+ 160cc" : "1NZ-FE",
+    };
 }
 function vehicleName() {
-    const name = [profile.brand, profile.model].filter(Boolean).join(" ");
+    const shown = shownProfile();
+    const name = [shown.brand, shown.model].filter(Boolean).join(" ");
     return name || tr("vehicle.generic");
 }
 function engineName() {
-    return profile.engine || tr("vehicle.engineUnknown");
+    return shownProfile().engine || tr("vehicle.engineUnknown");
 }
 function applyDynamicLabels() {
-    $("#brand-sub").textContent = profile.engine ? `Autocare ${profile.engine} · OBD-II` : "Autocare · OBD-II";
-    $("#empty-desc").textContent = tr("empty.desc", {
-        vehicle: vehicleName(),
-        engine: engineName(),
-    });
-    $("#vehicle-heading").textContent = profile.year
-        ? tr("vehicle.heading", { vehicle: vehicleName(), year: profile.year })
+    const motor = activeType() === "motor";
+    setRpmScale(motor ? 14000 : 7000, motor ? 12000 : 6000);
+    $("#gauge-chip").textContent = `${motor ? 14000 : 7000} redline`;
+    // Vehicle/engine details only make sense while an adapter is connected.
+    const shown = shownProfile();
+    $("#brand-sub").textContent = info && shown.engine ? `Autocare ${shown.engine} · OBD-II` : "Autocare · OBD-II";
+    const vehicleTab = document.querySelector('.tab[data-view="vehicle"] span');
+    if (vehicleTab) {
+        vehicleTab.textContent = tr(motor ? "tab.vehicleMotor" : "tab.vehicle");
+    }
+    $("#empty-desc").textContent = tr("empty.desc");
+    $("#vehicle-heading").textContent = shown.year
+        ? tr("vehicle.heading", { vehicle: vehicleName(), year: shown.year })
         : vehicleName();
     $("#vehicle-sub").textContent = tr("vehicle.sub", { engine: engineName() });
-    const title = `${tr("app.title")} · ${vehicleName()}`;
+    const title = info ? `${tr("app.title")} · ${vehicleName()}` : tr("app.title");
     void setWindowTitle(title);
     gauge.setValue(values.get("0C") ?? null);
 }
@@ -325,6 +358,33 @@ function closeSheet() {
 }
 const PAYPAL_DONATE = "https://www.paypal.com/donate/?business=moelyhana%40gmail.com&item_name=ZySens+Autocare&currency_code=USD";
 const GITHUB_SPONSORS = "https://github.com/sponsors/omysurya";
+const SAWERIA_DONATE = "https://saweria.co/omysurya";
+// PayPal Donate is not available for Indonesia; those users get Saweria instead.
+const PAYPAL_UNSUPPORTED_REGIONS = ["ID"];
+const ID_TIMEZONES = ["Asia/Jakarta", "Asia/Pontianak", "Asia/Makassar", "Asia/Jayapura"];
+function userRegion() {
+    try {
+        if (ID_TIMEZONES.includes(Intl.DateTimeFormat().resolvedOptions().timeZone)) {
+            return "ID";
+        }
+    } catch {
+        // fall through to the language region
+    }
+    const match = (navigator.language || "").match(/[-_]([A-Za-z]{2})$/);
+    return match ? match[1].toUpperCase() : "";
+}
+function applyDonateRegion() {
+    const paypal = !PAYPAL_UNSUPPORTED_REGIONS.includes(userRegion());
+    $("#donate-amounts").classList.toggle("hidden", !paypal);
+    $("#donate-paypal").classList.toggle("hidden", !paypal);
+    $("#donate-saweria").classList.toggle("hidden", paypal);
+    $("#donate-hint").textContent = tr(paypal ? "donate.hint" : "donate.hintSaweria");
+    if (paypal) {
+        selectDonateAmount(donateAmount);
+    } else {
+        $("#donate-custom-wrap").classList.add("hidden");
+    }
+}
 let donateAmount = "10";
 async function openExternal(url) {
     const opener = window.__TAURI__?.opener;
@@ -355,6 +415,7 @@ function donateViaPaypal() {
 }
 function selectTransport(name) {
     lastTransport = name;
+    $("#protocol-field").classList.toggle("hidden", name === "demo");
     localStorage.setItem("obd.transport", name);
     document.querySelectorAll("#transport-tabs button").forEach((button) => {
         button.classList.toggle("active", button.dataset.transport === name);
@@ -363,7 +424,24 @@ function selectTransport(name) {
         $(`#transport-${transport}`).classList.toggle("hidden", transport !== name);
     });
 }
+function updateTabs() {
+    const unlocked = Boolean(info?.ecuOnline);
+    document.querySelectorAll(".tab").forEach((tab) => {
+        if (tab.dataset.view === "dashboard") {
+            return;
+        }
+        tab.disabled = !unlocked;
+        tab.title = unlocked ? "" : tr("tab.locked");
+    });
+    if (!unlocked) {
+        switchView("dashboard");
+    }
+}
 function switchView(name) {
+    const target = document.querySelector(`.tab[data-view="${name}"]`);
+    if (target?.disabled) {
+        return;
+    }
     document.querySelectorAll(".tab").forEach((tab) => {
         tab.classList.toggle("active", tab.dataset.view === name);
     });
@@ -391,6 +469,7 @@ function resetConnectionUi() {
     miniElementCache.clear();
     info = null;
     dtcReport = null;
+    freezeFrame = null;
     supported = new Set();
     values.clear();
     rawValues.clear();
@@ -420,7 +499,10 @@ function resetConnectionUi() {
     });
     renderMil();
     resetDtcLists();
+    demoVehicle = null;
     renderEcuHealthOffline();
+    applyDynamicLabels();
+    updateTabs();
 }
 function renderEcuHealthOffline() {
     $("#ecu-score-val").textContent = "--";
@@ -428,7 +510,7 @@ function renderEcuHealthOffline() {
     $("#ecu-score-fill").style.width = "0%";
     $("#ecu-damage-val").textContent = "--";
     const badge = $("#ecu-health-badge");
-    badge.textContent = lang === "id" ? "BELUM TERHUBUNG" : "NOT CONNECTED";
+    badge.textContent = lang === "id" ? "Belum terhubung" : "Not connected";
     badge.className = "badge";
     $("#ecu-anomaly-container").className = "anomaly-box clean";
     $("#ecu-anomaly-title").textContent = tr("vehicle.anomalyTitle");
@@ -439,8 +521,11 @@ function renderEcuHealthOffline() {
 function onConnected(result) {
     stopPolling();
     info = result;
+    demoVehicle = result.mode === "demo" ? (result.vin === DEMO_MOTO_VIN ? "motor" : "car") : null;
     dtcReport = null;
-    if (result.vin) {
+    freezeFrame = null;
+    // Demo VIN is fake: never write it into the saved vehicle profile.
+    if (result.vin && result.mode !== "demo") {
         applyVinFromEcu(result.vin);
     }
     supported = new Set(result.supported.map((pid) => pid.toUpperCase()));
@@ -478,6 +563,8 @@ function onConnected(result) {
     renderMeta();
     renderMil();
     resetDtcLists();
+    applyDynamicLabels();
+    updateTabs();
     if (result.ecuOnline) {
         startPolling();
     }
@@ -582,6 +669,7 @@ function renderLive() {
         if (cached) {
             const val = values.get(pid);
             cached.value.textContent = formatValue(meta, val);
+            setMotion(cached.card, meta, val);
             // Diagnostic threshold indicators
             cached.card.classList.remove("warn-amber", "warn-red");
             if (val !== undefined) {
@@ -622,6 +710,7 @@ function renderLive() {
             element.textContent = formatValue(meta, value);
         }
         card.classList.toggle("unavailable", value === undefined);
+        setMotion(card, meta, value);
     });
     if (rpm !== undefined || speed !== undefined) {
         chart.push(rpm ?? 0, speed ?? 0);
@@ -712,18 +801,32 @@ function filterSensorCards() {
 }
 function renderSensors() {
     const grid = $("#sensor-grid");
-    grid.innerHTML = "";
     const items = sensorAssessments();
     $("#sensor-empty").classList.toggle("hidden", items.length > 0);
     $("#sensor-count").textContent = `${items.length} ${lang === "id" ? "sensor" : "sensors"}`;
-    for (const item of items) {
-        const card = document.createElement("div");
-        card.className = "pid";
-        const label = document.createElement("span");
-        label.className = "pid-label";
-        label.textContent = `${item.pid} · ${item.label}`;
-        const value = document.createElement("div");
-        value.className = "pid-value";
+    // Reuse the cards while the sensor list is unchanged so animations keep
+    // running instead of restarting on every refresh.
+    const signature = `${lang}|${items.map((item) => item.pid).join(",")}`;
+    if (grid.dataset.signature !== signature) {
+        grid.innerHTML = "";
+        grid.dataset.signature = signature;
+        for (const item of items) {
+            const card = document.createElement("div");
+            card.className = "pid";
+            card.dataset.pid = item.pid;
+            const label = document.createElement("span");
+            label.className = "pid-label";
+            label.textContent = `${item.pid} · ${item.label}`;
+            const value = document.createElement("div");
+            value.className = "pid-value";
+            const badge = document.createElement("span");
+            card.append(createMotionIcon(item.pid), label, value, badge);
+            grid.append(card);
+        }
+    }
+    items.forEach((item, index) => {
+        const card = grid.children[index];
+        const value = card.querySelector(".pid-value");
         value.textContent = item.value;
         if (item.unit) {
             const unit = document.createElement("span");
@@ -731,12 +834,15 @@ function renderSensors() {
             unit.textContent = ` ${item.unit}`;
             value.append(unit);
         }
-        const badge = document.createElement("span");
+        const badge = card.querySelector(".badge, span:last-child");
         badge.className = `badge ${item.status}`;
         badge.textContent = tr(`status.${item.status}`);
-        card.append(label, value, badge);
-        grid.append(card);
-    }
+        card.className = `pid st-${item.status}`;
+        const meta = PID_BY_ID.get(item.pid);
+        if (meta) {
+            setMotion(card, meta, Number(item.value));
+        }
+    });
     filterSensorCards();
     renderAnalysis(items);
 }
@@ -763,7 +869,7 @@ function renderPidGrid() {
         unit.className = "unit";
         unit.textContent = ` ${meta.unit}`;
         value.append(number, unit);
-        card.append(label, value);
+        card.append(createMotionIcon(meta.pid), label, value);
         grid.append(card);
     }
     const known = PID_CATALOG.filter((meta) => supported.has(meta.pid)).length;
@@ -810,14 +916,16 @@ function renderVehicle() {
     const rows = [
         [tr("vehicle.vin"), info.vin ?? tr("vehicle.notAvailable")],
         [tr("vehicle.protocol"), info.protocol || "—"],
+        [tr("vehicle.obdStandard"), info.obdStandard ?? "—"],
+        [tr("vehicle.powertrain"), powertrainText(info)],
         [tr("vehicle.adapter"), `${info.elmVersion || "ELM327"} · ${info.mode}`],
         [tr("vehicle.target"), info.target],
         [tr("vehicle.voltage"), info.voltage == null ? "—" : `${info.voltage.toFixed(2)} V`],
         [tr("vehicle.calibration"), calDisplay],
         [tr("vehicle.pidCount"), `${supported.size} ` + (lang === "id" ? "kode" : "codes")],
-        [tr("vehicle.brand"), profile.brand || "—"],
-        [tr("vehicle.model"), profile.model || "—"],
-        [tr("vehicle.year"), profile.year ? String(profile.year) : "—"],
+        [tr("vehicle.brand"), shownProfile().brand || "—"],
+        [tr("vehicle.model"), shownProfile().model || "—"],
+        [tr("vehicle.year"), shownProfile().year ? String(shownProfile().year) : "—"],
     ];
     for (const [label, value] of rows) {
         const wrapper = document.createElement("div");
@@ -856,6 +964,8 @@ function renderVehicle() {
         throttle: values.get("11"),
         map: values.get("0B"),
         maf: values.get("10"),
+        motor: activeType() === "motor",
+        powertrain: info?.powertrain,
     });
 
     const scoreVal = $("#ecu-score-val");
@@ -876,10 +986,10 @@ function renderVehicle() {
     if (healthBadge) {
         healthBadge.className = `badge ${ecuCondition.status}`;
         healthBadge.textContent = ecuCondition.status === "ok"
-            ? (lang === "id" ? "SISTEM NORMAL" : "SYSTEM OK")
+            ? (lang === "id" ? "Sistem normal" : "System OK")
             : ecuCondition.status === "watch"
-            ? (lang === "id" ? "PANTAU" : "WATCH")
-            : (lang === "id" ? "PERIKSA" : "SERVICE");
+            ? (lang === "id" ? "Pantau" : "Watch")
+            : (lang === "id" ? "Periksa" : "Service");
     }
 
     const healthGrid = $("#ecu-health-grid");
@@ -887,27 +997,27 @@ function renderVehicle() {
         healthGrid.innerHTML = "";
         const items = [
             {
-                title: lang === "id" ? "Stabilitas Rel Tegangan" : "Voltage Rail Stability",
+                title: lang === "id" ? "Stabilitas Tegangan" : "Voltage Stability",
                 value: ecuCondition.details.voltage.text,
                 status: ecuCondition.details.voltage.status,
             },
             {
-                title: lang === "id" ? "Status Permintaan MIL" : "MIL Request Status",
+                title: lang === "id" ? "Status Lampu MIL" : "MIL Light Status",
                 value: ecuCondition.details.mil.text,
                 status: ecuCondition.details.mil.status,
             },
             {
-                title: lang === "id" ? "Beban Memori DTC" : "DTC Memory Load",
+                title: lang === "id" ? "Memori DTC" : "DTC Memory",
                 value: ecuCondition.details.dtc.text,
                 status: ecuCondition.details.dtc.status,
             },
             {
-                title: lang === "id" ? "Integritas Komunikasi" : "Communication Integrity",
+                title: lang === "id" ? "Kualitas Komunikasi" : "Communication Quality",
                 value: ecuCondition.details.comm.text,
                 status: ecuCondition.details.comm.status,
             },
             {
-                title: lang === "id" ? "Jaminan Keselamatan" : "Safety Assurance",
+                title: lang === "id" ? "Keamanan" : "Safety",
                 value: ecuCondition.details.safety,
                 status: "ok",
             },
@@ -936,8 +1046,8 @@ function renderVehicle() {
         if (anomalies.length > 0) {
             anomBox.className = "anomaly-box";
             anomTitle.textContent = lang === "id"
-                ? `Terdeteksi ${anomalies.length} Anomali Sensor`
-                : `${anomalies.length} Sensor Anomaly(ies) Detected`;
+                ? `${anomalies.length} Anomali Sensor Ditemukan`
+                : `${anomalies.length} Sensor Anomalies Found`;
             anomDesc.innerHTML = "";
             for (const a of anomalies) {
                 const p = document.createElement("p");
@@ -976,10 +1086,33 @@ function resetDtcLists() {
     $("#dtc-stored-count").textContent = "0";
     $("#dtc-pending-count").textContent = "0";
     $("#dtc-permanent-count").textContent = "0";
-    ["#dtc-stored", "#dtc-pending", "#dtc-permanent"].forEach((selector) => {
+    ["#dtc-stored", "#dtc-pending", "#dtc-permanent", "#freeze-list"].forEach((selector) => {
         $(selector).classList.add("empty-list");
         $(selector).textContent = tr("diag.notRead");
     });
+    $("#freeze-dtc").textContent = "";
+}
+function renderFreezeFrame(frame) {
+    const list = $("#freeze-list");
+    list.innerHTML = "";
+    $("#freeze-dtc").textContent = frame?.dtc ?? "";
+    const rows = (frame?.values ?? []).filter((item) => PID_BY_ID.has(item.pid));
+    list.classList.toggle("empty-list", rows.length === 0 && !frame?.dtc);
+    if (rows.length === 0 && !frame?.dtc) {
+        list.textContent = tr("diag.noFreeze");
+        return;
+    }
+    for (const item of rows) {
+        const meta = PID_BY_ID.get(item.pid);
+        const row = document.createElement("div");
+        row.className = "dtc";
+        const value = document.createElement("code");
+        value.textContent = `${formatValue(meta, item.value)} ${meta.unit}`;
+        const label = document.createElement("p");
+        label.textContent = pidLabel(meta, lang);
+        row.append(value, label);
+        list.append(row);
+    }
 }
 function renderDtcList(selector, codes) {
     const list = $(selector);
@@ -1017,6 +1150,13 @@ async function refreshDtcs() {
         $("#dtc-stored-count").textContent = String(report.stored.length);
         $("#dtc-pending-count").textContent = String(report.pending.length);
         $("#dtc-permanent-count").textContent = String(report.permanent.length);
+        try {
+            freezeFrame = report.stored.length > 0 ? await readFreezeFrame() : null;
+        }
+        catch {
+            freezeFrame = null;
+        }
+        renderFreezeFrame(freezeFrame);
         info.dtcCount = report.stored.length;
         renderMil();
         renderAnalysis(sensorAssessments());
@@ -1045,6 +1185,7 @@ async function clearAllDtcs() {
         info.mil = false;
         info.dtcCount = 0;
         dtcReport = null;
+    freezeFrame = null;
         renderMil();
         resetDtcLists();
         renderAnalysis(sensorAssessments());
@@ -1062,7 +1203,7 @@ async function doConnect(config, label) {
     setSheetBusy(true);
     setSheetStatus(tr("msg.connecting", { label }));
     try {
-        const result = await connect(config);
+        const result = await connect(config, $("#obd-protocol").value);
         onConnected(result);
         showToast(result.mode === "demo"
             ? tr("toast.demo")
@@ -1248,6 +1389,10 @@ function restoreSettings() {
     if (savedTransport && ["ble", "wifi", "serial", "demo"].includes(savedTransport)) {
         lastTransport = savedTransport;
     }
+    const savedProtocol = localStorage.getItem("obd.protocol");
+    if (savedProtocol) {
+        $("#obd-protocol").value = savedProtocol;
+    }
     const host = localStorage.getItem("obd.wifi.host");
     if (host) {
         $("#wifi-host").value = host;
@@ -1266,20 +1411,24 @@ function restoreSettings() {
     }
     selectTransport(lastTransport);
 }
-function initVehicleUi() {
+function renderBrandOptions() {
     const brandSelect = $("#vehicle-brand");
     brandSelect.innerHTML = "";
     const pickBrand = document.createElement("option");
     pickBrand.value = "";
-    pickBrand.textContent = lang === "id" ? "— Pilih merk —" : "— Select make —";
+    pickBrand.textContent = lang === "id" ? "— Pilih merek —" : "— Select make —";
     brandSelect.append(pickBrand);
-    for (const brand of BRANDS) {
+    for (const brand of brandsFor(profile.type)) {
         const option = document.createElement("option");
         option.value = brand.name;
         option.textContent = brand.name;
         brandSelect.append(option);
     }
     brandSelect.value = profile.brand;
+}
+function initVehicleUi() {
+    $("#vehicle-type").value = profile.type;
+    renderBrandOptions();
     const yearSelect = $("#vehicle-year");
     yearSelect.innerHTML = "";
     const anyYear = document.createElement("option");
@@ -1304,7 +1453,7 @@ function renderModelOptions() {
     anyModel.value = "";
     anyModel.textContent = lang === "id" ? "— Tipe —" : "— Model —";
     select.append(anyModel);
-    const brand = BRANDS.find((entry) => entry.name === profile.brand);
+    const brand = brandsFor(profile.type).find((entry) => entry.name === profile.brand);
     for (const model of brand?.models ?? []) {
         const option = document.createElement("option");
         option.value = model;
@@ -1329,8 +1478,10 @@ function applyVin() {
         return;
     }
     if (decoded.brand) {
+        profile.type = decoded.type ?? profile.type;
+        $("#vehicle-type").value = profile.type;
         profile.brand = decoded.brand;
-        $("#vehicle-brand").value = decoded.brand;
+        renderBrandOptions();
         renderModelOptions();
     }
     if (decoded.year) {
@@ -1352,7 +1503,10 @@ function applyVinFromEcu(vin) {
         return;
     }
     profile.vin = vin;
+    profile.type = decoded.type ?? profile.type;
+    $("#vehicle-type").value = profile.type;
     profile.brand = decoded.brand;
+    renderBrandOptions();
     if (decoded.year) {
         profile.year = decoded.year;
     }
@@ -1369,6 +1523,29 @@ function applyVinFromEcu(vin) {
     });
     applyDynamicLabels();
     renderVehicle();
+}
+function powertrainText(source) {
+    if (!source?.powertrain) {
+        return "—";
+    }
+    const label = tr(`powertrain.${source.powertrain}`);
+    return source.fuelType ? `${label} · ${source.fuelType}` : label;
+}
+function freezeRows() {
+    const rows = [];
+    if (freezeFrame?.dtc) {
+        rows.push({ key: tr("diag.freezeDtc"), value: `${freezeFrame.dtc} — ${describeDtc(freezeFrame.dtc, lang)}` });
+    }
+    for (const item of freezeFrame?.values ?? []) {
+        const meta = PID_BY_ID.get(item.pid);
+        if (meta) {
+            rows.push({
+                key: `${meta.pid} ${pidLabel(meta, lang)}`,
+                value: `${formatValue(meta, item.value)} ${meta.unit}`.trim(),
+            });
+        }
+    }
+    return rows;
 }
 function buildExportPayload(report) {
     const source = info;
@@ -1421,9 +1598,9 @@ function buildExportPayload(report) {
     return {
         title: tr("app.title"),
         vehicle: rows([
-            [tr("vehicle.brand"), profile.brand || "—"],
-            [tr("vehicle.model"), profile.model || "—"],
-            [tr("vehicle.year"), profile.year ? String(profile.year) : "—"],
+            [tr("vehicle.brand"), shownProfile().brand || "—"],
+            [tr("vehicle.model"), shownProfile().model || "—"],
+            [tr("vehicle.year"), shownProfile().year ? String(shownProfile().year) : "—"],
             [tr("vehicle.engine"), engineName()],
             [tr("vehicle.vin"), profile.vin || source?.vin || "—"],
         ]),
@@ -1433,6 +1610,8 @@ function buildExportPayload(report) {
             [tr("vehicle.voltage"), source?.voltage == null ? "—" : `${source.voltage.toFixed(2)} V`],
             [tr("vehicle.vin"), source?.vin || "—"],
             [tr("vehicle.calibration"), source?.calibrationId || "—"],
+            [tr("vehicle.obdStandard"), source?.obdStandard || "—"],
+            [tr("vehicle.powertrain"), powertrainText(source)],
             [tr("vehicle.pidCount"), String(supported.size)],
             ["MIL", source?.mil ? tr("diag.on") : tr("diag.off")],
             ["DTC", String(source?.dtcCount ?? 0)],
@@ -1447,6 +1626,7 @@ function buildExportPayload(report) {
         sensors,
         analysis,
         mode06: mode06.map((row, index) => ({ key: `TID ${index + 1}`, value: row })),
+        freeze: freezeRows(),
         generatedAt: new Date().toISOString(),
     };
 }
@@ -1467,7 +1647,7 @@ async function exportData() {
     const button = $("#export-btn");
     button.disabled = true;
     const origText = button.textContent;
-    button.textContent = lang === "id" ? "Mengekspor..." : "Exporting...";
+    button.textContent = lang === "id" ? "Mengekspor…" : "Exporting…";
     try {
         let report = dtcReport;
         if (!report) {
@@ -1479,6 +1659,13 @@ async function exportData() {
                 }
             } catch {
                 report = { stored: [], pending: [], permanent: [] };
+            }
+        }
+        if (info && !freezeFrame && report.stored.length > 0) {
+            try {
+                freezeFrame = await readFreezeFrame();
+            } catch {
+                freezeFrame = null;
             }
         }
         try {
@@ -1494,8 +1681,8 @@ async function exportData() {
         if (!info) {
             showToast(
                 lang === "id"
-                    ? "Koneksi terputus, namun data telemetri terakhir berhasil diekspor."
-                    : "Connection lost, but latest telemetry snapshot was successfully exported."
+                    ? "Koneksi terputus. Data terakhir berhasil diekspor."
+                    : "Connection lost. The latest data was exported successfully."
             );
         } else {
             showToast(tr("toast.exportOk", { path }));
@@ -1517,7 +1704,11 @@ function bindEvents() {
         }
     });
     $("#empty-connect").addEventListener("click", openSheet);
-    $("#donate-btn").addEventListener("click", () => $("#donate-sheet").classList.remove("hidden"));
+    $("#donate-btn").addEventListener("click", () => {
+        applyDonateRegion();
+        $("#donate-sheet").classList.remove("hidden");
+    });
+    $("#donate-saweria").addEventListener("click", () => void openExternal(SAWERIA_DONATE));
     document.querySelectorAll("#donate-amounts button").forEach((button) => {
         button.addEventListener("click", () => selectDonateAmount(button.dataset.amount));
     });
@@ -1544,7 +1735,8 @@ function bindEvents() {
     $("#serial-refresh").addEventListener("click", () => void refreshSerialPorts());
     $("#serial-detect").addEventListener("click", () => void detectSerial());
     $("#serial-connect").addEventListener("click", connectSerial);
-    $("#demo-connect").addEventListener("click", () => doConnect({ kind: "demo" }, "mode demo"));
+    $("#demo-car").addEventListener("click", () => doConnect({ kind: "demo", vehicle: "car" }, "demo mobil"));
+    $("#demo-motor").addEventListener("click", () => doConnect({ kind: "demo", vehicle: "motor" }, "demo motor"));
     $("#read-dtc").addEventListener("click", () => void refreshDtcs());
     $("#clear-dtc").addEventListener("click", () => void clearAllDtcs());
     $("#ecu-retry").addEventListener("click", () => void retryEcu());
@@ -1562,6 +1754,19 @@ function bindEvents() {
     });
     $("#vin-apply").addEventListener("click", applyVin);
     $("#export-btn").addEventListener("click", () => void exportData());
+    $("#vehicle-type").addEventListener("change", (event) => {
+        profile.type = event.target.value === "motor" ? "motor" : "car";
+        profile.brand = "";
+        profile.model = "";
+        profile.engine = "";
+        renderBrandOptions();
+        renderModelOptions();
+        $("#vehicle-engine").value = "";
+        saveProfile();
+    });
+    $("#obd-protocol").addEventListener("change", (event) => {
+        localStorage.setItem("obd.protocol", event.target.value);
+    });
     $("#vehicle-brand").addEventListener("change", (event) => {
         profile.brand = event.target.value;
         profile.model = "";
@@ -1626,6 +1831,9 @@ async function bootstrap() {
     initVehicleUi();
     applyDynamicLabels();
     restoreSettings();
+    document.querySelectorAll(".mini[data-pid]").forEach((card) => {
+        card.querySelector(".metric-icon")?.replaceWith(createMotionIcon(card.dataset.pid));
+    });
     bindEvents();
     resetConnectionUi();
     try {

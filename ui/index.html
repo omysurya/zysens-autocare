@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#070a0e" />
+    <meta name="theme-color" content="#0f0f10" />
     <title>ZySens Autocare</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -14,23 +14,14 @@
         <div class="brand">
           <div class="brand-badge">
             <svg class="brand-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="24" cy="24" r="22" stroke="rgba(56, 189, 248, 0.2)" stroke-width="2.5" />
-              <path d="M10 32C10 24.268 16.268 18 24 18C31.732 18 38 24.268 38 32" stroke="url(#brandGrad)" stroke-width="3.5" stroke-linecap="round" />
-              <path d="M34 20L37 17" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" />
-              <circle cx="24" cy="32" r="3.5" fill="#f8fafc" />
-              <line x1="24" y1="32" x2="31" y2="23" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round" />
-              <defs>
-                <linearGradient id="brandGrad" x1="10" y1="32" x2="38" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#00f2fe" />
-                  <stop offset="0.6" stop-color="#38bdf8" />
-                  <stop offset="1" stop-color="#f43f5e" />
-                </linearGradient>
-              </defs>
+              <path d="M10 32C10 24.268 16.268 18 24 18C31.732 18 38 24.268 38 32" stroke="currentColor" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />
+              <circle cx="24" cy="32" r="3.5" fill="currentColor" />
+              <line x1="24" y1="32" x2="31" y2="23" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
             </svg>
           </div>
           <div class="brand-text">
             <div class="brand-title">
-              <strong>ZYSENS_</strong>
+              <strong>ZYSENS</strong>
               <span class="brand-tag">PRO</span>
             </div>
             <span id="brand-sub" class="brand-sub">Autocare · OBD-II</span>
@@ -42,14 +33,18 @@
             <span class="rate-dot"></span>
             <span id="rate-text">0.0 Hz</span>
           </span>
+          <button id="version-btn" class="pill pill-btn" title="Periksa Pembaruan">
+            v1.0.1
+          </button>
+          <span id="status-pill" class="pill offline">
+            <i class="status-indicator"></i>
+            <span id="status-text">Terputus</span>
+          </span>
           <button id="donate-btn" class="btn icon-text-btn" title="Donasi">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" />
             </svg>
             <span data-i18n="donate.btn">Donasi</span>
-          </button>
-          <button id="version-btn" class="pill" title="Periksa Pembaruan" style="cursor: pointer; font-size: 11px; padding: 4px 8px; border: 1px solid rgba(148,163,184,0.15); background: transparent; color: var(--text-muted)">
-            v1.0.1
           </button>
           <button id="lang-btn" class="btn icon-text-btn" title="Ganti Bahasa">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -59,11 +54,7 @@
             </svg>
             <span id="lang-label">EN</span>
           </button>
-          <span id="status-pill" class="pill offline">
-            <i class="status-indicator"></i>
-            <span id="status-text">Terputus</span>
-          </span>
-          <button id="connect-btn" class="btn primary glow" data-i18n="btn.connect">
+          <button id="connect-btn" class="btn primary" data-i18n="btn.connect">
             Hubungkan
           </button>
         </div>
@@ -78,7 +69,7 @@
           </div>
           <div id="update-notes" class="update-notes"></div>
           <div class="update-actions">
-            <button id="update-download-btn" class="btn primary glow">Pasang &amp; Mulai Ulang</button>
+            <button id="update-download-btn" class="btn primary">Pasang &amp; Mulai Ulang</button>
             <button id="update-dismiss-btn" class="btn">Tutup</button>
           </div>
         </div>
@@ -131,11 +122,11 @@
               </div>
             </div>
             <h1 data-i18n="empty.title">Belum terhubung</h1>
-            <p id="empty-desc" data-i18n="empty.desc">Hubungkan adapter ELM327 untuk membaca ECU.</p>
+            <p id="empty-desc" data-i18n="empty.desc">Hubungkan adapter ELM327 untuk membaca data komputer kendaraan (ECU) lewat OBD-II.</p>
             <div class="empty-actions">
-              <button id="empty-connect" class="btn primary glow" data-i18n="empty.action">Hubungkan adapter</button>
+              <button id="empty-connect" class="btn primary" data-i18n="empty.action">Hubungkan adapter</button>
             </div>
-            <p class="hint" data-i18n="empty.hint">Tanpa mobil? Coba mode demo di layar koneksi.</p>
+            <p class="hint" data-i18n="empty.hint">Belum ada mobil? Coba mode demo di layar koneksi.</p>
           </div>
 
           <!-- Active Dashboard Content -->
@@ -150,7 +141,7 @@
                 </svg>
                 <div>
                   <strong data-i18n="banner.title">ECU belum merespons</strong>
-                  <span data-i18n="banner.desc">Adapter terhubung. Nyalakan kontak (ignition ON) lalu coba lagi.</span>
+                  <span data-i18n="banner.desc">Adapter sudah terhubung. Nyalakan kontak, lalu coba lagi.</span>
                 </div>
               </div>
               <button id="ecu-retry" class="btn small" data-i18n="btn.retry">Coba lagi</button>
@@ -160,8 +151,8 @@
             <div class="hero">
               <div class="card gauge-card glass-card">
                 <div class="gauge-header">
-                  <span class="sub-label">TACHOMETER</span>
-                  <span class="gauge-chip">7000 REDLINE</span>
+                  <span class="sub-label">Tachometer</span>
+                  <span id="gauge-chip" class="gauge-chip">7000 redline</span>
                 </div>
                 <div class="canvas-wrap">
                   <canvas id="rpm-gauge" width="340" height="340"></canvas>
@@ -172,7 +163,7 @@
                 <div class="card speed-card glass-card">
                   <div class="speed-head">
                     <span class="label" data-i18n="label.speed">Kecepatan</span>
-                    <span class="badge ok">LIVE</span>
+                    <span class="badge ok">Live</span>
                   </div>
                   <div class="speed-value">
                     <span id="speed-value">--</span>
@@ -186,7 +177,7 @@
                 <div class="mini-grid">
                   <div class="card mini glass-card" data-pid="05">
                     <div class="mini-head">
-                      <span class="label" data-i18n="label.coolant">Coolant</span>
+                      <span class="label" data-i18n="label.coolant">Cairan pendingin</span>
                       <i class="metric-icon coolant-icon"></i>
                     </div>
                     <strong><span data-value>--</span><span class="unit">°C</span></strong>
@@ -217,11 +208,12 @@
             </div>
 
             <!-- Real-time Chart Card -->
+            <div class="dash-split">
             <div class="card chart-card glass-card">
               <div class="card-head">
                 <div class="card-title-group">
                   <h2 data-i18n="chart.title">RPM &amp; kecepatan</h2>
-                  <span class="chart-window-tag">120 samples window</span>
+                  <span class="chart-window-tag">120 sampel</span>
                 </div>
                 <div class="legend">
                   <span class="legend-item"><i class="dot rpm"></i>RPM</span>
@@ -243,6 +235,7 @@
               </div>
               <div id="pid-grid" class="pid-grid"></div>
             </div>
+            </div>
 
             <!-- Hardware Telemetry Strip -->
             <div id="meta-strip" class="meta-strip"></div>
@@ -255,10 +248,10 @@
             <div class="mil-info">
               <span class="label" data-i18n="diag.mil">MIL / Check Engine</span>
               <div id="mil-status" class="mil">--</div>
-              <p id="mil-detail" class="muted" data-i18n="diag.desc">Hubungkan adapter untuk membaca status.</p>
+              <p id="mil-detail" class="muted" data-i18n="diag.desc">Hubungkan adapter untuk melihat status.</p>
             </div>
             <div class="actions">
-              <button id="read-dtc" class="btn glow" data-i18n="btn.readDtcs">
+              <button id="read-dtc" class="btn" data-i18n="btn.readDtcs">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
@@ -280,25 +273,33 @@
           <div class="dtc-lists">
             <div class="card glass-card">
               <div class="card-head">
-                <h2><span data-i18n="diag.stored">Stored</span></h2>
+                <h2><span data-i18n="diag.stored">Tersimpan</span></h2>
                 <span id="dtc-stored-count" class="count">0</span>
               </div>
               <div id="dtc-stored" class="dtc-list empty-list">Belum dibaca</div>
             </div>
             <div class="card glass-card">
               <div class="card-head">
-                <h2><span data-i18n="diag.pending">Pending</span></h2>
+                <h2><span data-i18n="diag.pending">Menunggu</span></h2>
                 <span id="dtc-pending-count" class="count">0</span>
               </div>
               <div id="dtc-pending" class="dtc-list empty-list">Belum dibaca</div>
             </div>
             <div class="card glass-card">
               <div class="card-head">
-                <h2><span data-i18n="diag.permanent">Permanent</span></h2>
+                <h2><span data-i18n="diag.permanent">Permanen</span></h2>
                 <span id="dtc-permanent-count" class="count">0</span>
               </div>
               <div id="dtc-permanent" class="dtc-list empty-list">Belum dibaca</div>
             </div>
+          </div>
+
+          <div class="card glass-card">
+            <div class="card-head">
+              <h2><span data-i18n="diag.freeze">Freeze frame (kondisi saat gangguan)</span></h2>
+              <span id="freeze-dtc" class="count"></span>
+            </div>
+            <div id="freeze-list" class="dtc-list empty-list">Belum dibaca</div>
           </div>
 
           <div class="notice alert-info">
@@ -308,7 +309,7 @@
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
             <span class="hint-text" data-i18n="diag.hint">
-              Hapus DTC tidak memperbaiki kerusakan. Perbaiki penyebabnya dulu, lalu uji ulang.
+              Menghapus DTC tidak memperbaiki kerusakan. Perbaiki penyebabnya dulu, lalu uji lagi.
             </span>
           </div>
         </section>
@@ -321,7 +322,7 @@
                 <h2 id="vehicle-heading" data-i18n="vehicle.heading">Kendaraan</h2>
                 <p id="vehicle-sub" class="muted" data-i18n="vehicle.sub">Mesin OBD-II standar</p>
               </div>
-              <span class="badge ok">IDENTIFIKASI ECU</span>
+              <span class="badge ok">Identifikasi ECU</span>
             </div>
             <dl id="vehicle-info" class="info-grid"></dl>
           </div>
@@ -329,31 +330,31 @@
           <div class="card glass-card">
             <div class="vehicle-card-head">
               <div>
-                <h2 data-i18n="vehicle.ecuHealth">Penilaian Mandiri Kesehatan ECU & Sistem</h2>
-                <p class="muted" data-i18n="vehicle.ecuHealthDesc">Status integritas rel tegangan, memori DTC, rel komunikasi, dan keselamatan read-only.</p>
+                <h2 data-i18n="vehicle.ecuHealth">Penilaian Kesehatan ECU & Sistem</h2>
+                <p class="muted" data-i18n="vehicle.ecuHealthDesc">Cek tegangan, memori DTC, komunikasi bus, dan keamanan mode read-only.</p>
               </div>
-              <span id="ecu-health-badge" class="badge ok">SISTEM NORMAL</span>
+              <span id="ecu-health-badge" class="badge ok">Sistem normal</span>
             </div>
 
             <div class="ecu-health-score-container">
               <div>
-                <span class="label" data-i18n="vehicle.healthScore">SKOR KESEHATAN SISTEM</span>
+                <span class="label" data-i18n="vehicle.healthScore">Skor kesehatan sistem</span>
                 <div id="ecu-score-val" class="ecu-score-num">100%</div>
               </div>
               <div class="ecu-score-bar-bg">
                 <div id="ecu-score-fill" class="ecu-score-bar-fill" style="width: 100%"></div>
               </div>
-              <div style="text-align: right">
-                <span class="label" data-i18n="vehicle.damageIndex">INDEKS KERUSAKAN</span>
-                <div id="ecu-damage-val" style="font-weight: 700; font-size: 16px; color: var(--text-muted)">0%</div>
+              <div class="ta-right">
+                <span class="label" data-i18n="vehicle.damageIndex">Indeks kerusakan</span>
+                <div id="ecu-damage-val" class="ecu-damage-val">0%</div>
               </div>
             </div>
 
             <div id="ecu-health-grid" class="ecu-health-grid"></div>
 
             <div id="ecu-anomaly-container" class="anomaly-box clean">
-              <div class="anomaly-title" id="ecu-anomaly-title" data-i18n="vehicle.anomalyTitle">Pemeriksaan Anomali Sensor</div>
-              <p id="ecu-anomaly-desc" class="muted" data-i18n="vehicle.anomalyClean">Seluruh parameter sensor rasional. Tidak terdeteksi anomali sinyal atau korelasi menyimpang.</p>
+              <div class="anomaly-title" id="ecu-anomaly-title" data-i18n="vehicle.anomalyTitle">Cek Anomali Sensor</div>
+              <p id="ecu-anomaly-desc" class="muted" data-i18n="vehicle.anomalyClean">Semua nilai sensor masuk akal. Tidak ada sinyal aneh atau hubungan antar-sensor yang menyimpang.</p>
             </div>
           </div>
 
@@ -361,11 +362,12 @@
             <div class="card-head">
               <div>
                 <h2 data-i18n="vehicle.profile">Profil kendaraan</h2>
-                <p class="muted" data-i18n="vehicle.vinHint">Pilih merk/tipe/tahun atau masukkan VIN.</p>
+                <p class="muted" data-i18n="vehicle.vinHint">Pilih merek/tipe/tahun atau masukkan VIN.</p>
               </div>
             </div>
             <div class="form-grid profile-grid">
-              <label><span data-i18n="vehicle.brand">Merk</span><select id="vehicle-brand"></select></label>
+              <label><span data-i18n="vehicle.type">Jenis</span><select id="vehicle-type"><option value="car" data-i18n="vehicle.typeCar">Mobil</option><option value="motor" data-i18n="vehicle.typeMotor">Motor</option></select></label>
+              <label><span data-i18n="vehicle.brand">Merek</span><select id="vehicle-brand"></select></label>
               <label><span data-i18n="vehicle.model">Tipe</span><select id="vehicle-model"></select></label>
               <label><span data-i18n="vehicle.year">Tahun</span><select id="vehicle-year"></select></label>
               <label><span data-i18n="vehicle.engine">Mesin / Engine</span><input id="vehicle-engine" data-i18n-placeholder="vehicle.enginePlaceholder" placeholder="kode mesin" maxlength="24" autocomplete="off" /></label>
@@ -387,26 +389,26 @@
 
           <div class="card glass-card">
             <h2 data-i18n="vehicle.export">Ekspor detail ECU</h2>
-            <p class="muted" data-i18n="vehicle.exportHint">Simpan identitas ECU, PID, dan DTC ke file.</p>
+            <p class="muted" data-i18n="vehicle.exportHint">Simpan data ECU, PID, dan DTC ke file TXT, CSV, atau XLSX.</p>
             <div class="form-grid export-grid">
               <label>
                 <span>Format</span>
                 <select id="export-format">
                   <option value="txt">TXT (Teks Terformat)</option>
-                  <option value="csv">CSV (Spreadsheet Tabular)</option>
+                  <option value="csv">CSV (Tabel)</option>
                   <option value="xlsx">XLSX (Microsoft Excel)</option>
                 </select>
               </label>
-              <button id="export-btn" class="btn primary glow" data-i18n="btn.export">Ekspor</button>
+              <button id="export-btn" class="btn primary" data-i18n="btn.export">Ekspor</button>
             </div>
           </div>
 
           <div class="card glass-card">
             <h2 data-i18n="vehicle.notes">Catatan adapter</h2>
             <p class="muted" data-i18n="vehicle.noteText">
-              ELM327 “mini” Bluetooth biasanya memakai Bluetooth Classic (SPP). Di Android dan desktop,
-              pairing dilakukan di OS lalu pilih port serial. iPad/iOS tidak mengizinkan SPP, jadi
-              gunakan adapter BLE 4.0 atau ELM327 Wi-Fi. Aplikasi ini mendukung BLE, Wi-Fi TCP, dan
+              ELM327 “mini” Bluetooth umumnya memakai Bluetooth Classic (SPP). Di Android dan desktop,
+              pasangkan dulu lewat pengaturan OS, lalu pilih port serial. iPad/iOS tidak mendukung SPP, jadi
+              pakai adapter BLE 4.0 atau ELM327 Wi-Fi. Aplikasi ini mendukung BLE, Wi-Fi TCP, dan
               serial desktop.
             </p>
           </div>
@@ -425,17 +427,17 @@
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
                 </svg>
-                <input id="sensor-search" type="search" placeholder="Cari sensor / PID..." autocomplete="off" />
+                <input id="sensor-search" type="search" placeholder="Cari sensor / PID…" autocomplete="off" />
               </div>
             </div>
             <div id="sensor-grid" class="pid-grid"></div>
-            <p id="sensor-empty" class="muted hidden" data-i18n="sensor.none">Belum ada data sensor.</p>
+            <p id="sensor-empty" class="muted hidden" data-i18n="sensor.none">Belum ada data sensor. Hubungkan adapter atau jalankan mode demo.</p>
           </div>
 
           <div class="card glass-card">
             <div class="card-head">
               <h2 data-i18n="sensor.analysis">Analisis kondisi komponen</h2>
-              <span class="badge ok" data-i18n="sensor.analysisBadge">ANALISIS SENSOR</span>
+              <span class="badge ok" data-i18n="sensor.analysisBadge">Analisis sensor</span>
             </div>
             <div id="analysis-list" class="analysis-list"></div>
           </div>
@@ -457,20 +459,23 @@
               </svg>
             </button>
           </div>
-          <p class="hint" data-i18n="donate.hint">Aplikasi ini gratis. Donasi Anda membantu pengembangan lebih lanjut.</p>
+          <p id="donate-hint" class="hint" data-i18n="donate.hint">Aplikasi ini gratis. Donasi Anda membantu pengembangan berikutnya.</p>
           <div class="segmented" id="donate-amounts">
-            <button data-amount="5">$5</button>
-            <button data-amount="10" class="active">$10</button>
-            <button data-amount="15">$15</button>
-            <button data-amount="custom" data-i18n="donate.custom">Lainnya</button>
+            <button data-amount="5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span>$5</span></button>
+            <button data-amount="10" class="active"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>$10</span></button>
+            <button data-amount="15"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>$15</span></button>
+            <button data-amount="custom"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 6.4 17.6 2.8a1.5 1.5 0 0 0-2.1 0L3 15.3V21h5.7L21.2 8.5a1.5 1.5 0 0 0 0-2.1Z"/><path d="m14 5 5 5"/></svg><span data-i18n="donate.custom">Lainnya</span></button>
           </div>
           <label id="donate-custom-wrap" class="hidden">
             <span data-i18n="donate.customLabel">Jumlah (USD)</span>
             <input id="donate-custom" type="number" min="1" max="10000" step="1" inputmode="numeric" placeholder="25" />
           </label>
           <div class="transport-panel">
-            <button id="donate-paypal" class="btn primary glow" data-i18n="donate.paypal">Donasi lewat PayPal</button>
-            <button id="donate-github" class="btn" data-i18n="donate.github">GitHub Sponsors</button>
+<div class="btn-row">
+            <button id="donate-saweria" class="btn primary hidden"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg><span data-i18n="donate.saweria">Donasi lewat Saweria</span></button>
+            <button id="donate-paypal" class="btn primary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span data-i18n="donate.paypal">Donasi lewat PayPal</span></button>
+            <button id="donate-github" class="btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg><span data-i18n="donate.github">GitHub Sponsors</span></button>
+</div>
           </div>
         </div>
       </div>
@@ -497,15 +502,15 @@
           </div>
 
           <div class="segmented" id="transport-tabs">
-            <button class="active" data-transport="ble" data-i18n="sheet.ble">Bluetooth</button>
-            <button data-transport="wifi" data-i18n="sheet.wifi">Wi-Fi</button>
-            <button data-transport="serial" data-i18n="sheet.serial">Serial</button>
-            <button data-transport="demo" data-i18n="sheet.demo">Demo</button>
+            <button class="active" data-transport="ble"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span data-i18n="sheet.ble">Bluetooth</span></button>
+            <button data-transport="wifi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg><span data-i18n="sheet.wifi">Wi-Fi</span></button>
+            <button data-transport="serial"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span data-i18n="sheet.serial">Serial</span></button>
+            <button data-transport="demo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg><span data-i18n="sheet.demo">Demo</span></button>
           </div>
 
           <div id="transport-ble" class="transport-panel">
-            <p class="hint" data-i18n="sheet.bleHint">Cari ELM327 BLE 4.0 di sekitar.</p>
-            <button id="scan-btn" class="btn glow" data-i18n="btn.scan">Pindai adapter</button>
+            <p class="hint" data-i18n="sheet.bleHint">Cari ELM327 BLE 4.0 di sekitar. Adapter Bluetooth Classic tidak akan muncul di sini.</p>
+            <button id="scan-btn" class="btn" data-i18n="btn.scan">Pindai adapter</button>
             <div id="ble-list" class="device-list"></div>
           </div>
 
@@ -514,8 +519,8 @@
               <label><span data-i18n="sheet.ip">IP adapter</span><input id="wifi-host" value="192.168.0.10" inputmode="decimal" autocomplete="off" /></label>
               <label><span data-i18n="sheet.port">Port</span><input id="wifi-port" value="35000" inputmode="numeric" /></label>
             </div>
-            <button id="wifi-connect" class="btn primary glow" data-i18n="btn.connect">Hubungkan</button>
-            <p class="hint" data-i18n="sheet.wifiHint">Sambungkan perangkat ke Wi-Fi ELM327 dulu.</p>
+            <button id="wifi-connect" class="btn primary" data-i18n="btn.connect">Hubungkan</button>
+            <p class="hint" data-i18n="sheet.wifiHint">Hubungkan perangkat ke Wi-Fi ELM327 dulu. iPad harus memakai BLE atau Wi-Fi.</p>
           </div>
 
           <div id="transport-serial" class="transport-panel hidden">
@@ -534,14 +539,22 @@
             <div id="serial-list" class="device-list"></div>
             <div class="serial-actions">
               <button id="serial-detect" class="btn" data-i18n="btn.detect">Deteksi otomatis</button>
-              <button id="serial-connect" class="btn primary glow" data-i18n="btn.connect">Hubungkan</button>
+              <button id="serial-connect" class="btn primary" data-i18n="btn.connect">Hubungkan</button>
             </div>
-            <p class="hint" data-i18n="sheet.serialHint">Bluetooth Classic: pairing di OS dulu.</p>
+            <p class="hint" data-i18n="sheet.serialHint">Bluetooth Classic: pasangkan lewat OS dulu.</p>
           </div>
 
           <div id="transport-demo" class="transport-panel hidden">
-            <p class="muted" data-i18n="sheet.demoHint">Mode demo menampilkan data ECU simulasi.</p>
-            <button id="demo-connect" class="btn primary glow" data-i18n="btn.startDemo">Mulai demo</button>
+            <p class="muted" data-i18n="sheet.demoHint">Mode demo menampilkan data ECU simulasi. Tidak perlu adapter atau mobil.</p>
+            <div class="btn-row">
+<button id="demo-car" class="btn primary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg><span data-i18n="btn.demoCar">Demo Mobil</span></button>
+            <button id="demo-motor" class="btn primary"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M5 17h5l3-6h4"/><path d="M13 11 11 7H8"/><path d="M17 11l2 6"/></svg><span data-i18n="btn.demoMotor">Demo Motor</span></button>
+</div>
+          </div>
+
+          <div id="protocol-field" class="transport-panel">
+            <label><span data-i18n="sheet.protocol">Protokol ECU</span><select id="obd-protocol"><option value="0" data-i18n="sheet.protocolAuto">Auto (disarankan)</option><option value="3">3 · ISO 9141-2</option><option value="4">4 · ISO 14230-4 KWP (5 baud)</option><option value="5">5 · ISO 14230-4 KWP (fast)</option><option value="6">6 · ISO 15765-4 CAN 11-bit 500k</option><option value="7">7 · ISO 15765-4 CAN 29-bit 500k</option><option value="8">8 · ISO 15765-4 CAN 11-bit 250k</option><option value="9">9 · ISO 15765-4 CAN 29-bit 250k</option><option value="1">1 · SAE J1850 PWM</option><option value="2">2 · SAE J1850 VPW</option></select></label>
+            <p class="hint" data-i18n="sheet.protocolHint">Untuk mobil, biarkan Auto. Aplikasi akan mencoba semua protokol, termasuk EOBD dan JOBD. Untuk motor, coba protokol 3, 4, atau 5 jika gagal terhubung. Adapter ELM327 standar tidak bisa membaca motor dengan konektor 4-pin khusus pabrikan (mis. Honda PGM-FI, Yamaha YDT).</p>
           </div>
 
           <div id="connect-status" class="connect-status hidden"></div>

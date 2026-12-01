@@ -6,4 +6,4 @@ pub mod pid;
 pub mod probe;
 pub mod transport;
 
-pub use elm::{ConnectionInfo, Elm327, Error};
+pub use elm::{ConnectionInfo, Elm327, Error, FreezeFrame};

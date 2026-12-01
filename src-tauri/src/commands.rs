@@ -5,7 +5,7 @@ use obd_core::hex::to_hex;
 use obd_core::pid;
 use obd_core::probe::{detect_adapters, DetectedAdapter};
 use obd_core::transport::{list_serial_ports as ports, SerialPortEntry, TcpTransport, Transport};
-use obd_core::{ConnectionInfo, Elm327};
+use obd_core::{ConnectionInfo, Elm327, Error, FreezeFrame};
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use tauri_plugin_blec::models::{AdapterState, ScanFilter};
@@ -20,7 +20,11 @@ pub enum TransportConfig {
     Ble { address: String },
     Wifi { host: String, port: u16 },
     Serial { path: String, baud: u32 },
-    Demo,
+    Demo {
+        /// "motor" for the motorcycle simulation; anything else is a car.
+        #[serde(default)]
+        vehicle: Option<String>,
+    },
 }
 
 #[derive(Debug, Serialize)]
@@ -80,14 +84,15 @@ pub fn set_language(state: State<'_, AppState>, lang: String) -> Result<(), Stri
 pub async fn connect(
     state: State<'_, AppState>,
     config: TransportConfig,
+    protocol: Option<String>,
 ) -> Result<ConnectionInfo, String> {
     let state = state.inner().clone();
     let lang = state.lang();
     let join_lang = lang.clone();
     tauri::async_runtime::spawn_blocking(move || -> Result<ConnectionInfo, String> {
         let (transport, mode, target) = build_transport(config, &lang)?;
-        let elm =
-            Elm327::init(transport, mode, target).map_err(|error| localize_error(&lang, error))?;
+        let elm = Elm327::init_with_protocol(transport, mode, target, protocol.as_deref())
+            .map_err(|error| localize_error(&lang, error))?;
         let info = elm.info();
         *state.connection.lock().unwrap() = Some(elm);
         Ok(info)
@@ -123,13 +128,24 @@ pub async fn read_pids(
             .as_mut()
             .ok_or_else(|| tr(&lang, "not_connected_ecu", &[]))?;
         let mut samples = Vec::with_capacity(pids.len());
+        let mut attempted = 0usize;
+        let mut last_error = None;
         for raw in pids {
             let pid = u8::from_str_radix(raw.trim(), 16)
                 .map_err(|_| tr(&lang, "pid_invalid", &[("pid", raw.clone())]))?;
-            match elm
-                .read_pid_raw(pid)
-                .map_err(|e| localize_error(&lang, e))?
-            {
+            // One failed PID (bus error, slow K-line ECU) must not drop the whole
+            // batch. A dead adapter (I/O error) or a batch where every PID failed
+            // still reports the error so the UI can show "connection lost".
+            let data = match elm.read_pid_raw(pid) {
+                Ok(data) => data,
+                Err(Error::Io(err)) => return Err(localize_error(&lang, Error::Io(err))),
+                Err(err) => {
+                    last_error = Some(err);
+                    continue;
+                }
+            };
+            attempted += 1;
+            match data {
                 Some(data) => {
                     let decoded = pid::decode(pid, &data).filter(|value| value.is_finite());
                     samples.push(Sample {
@@ -145,7 +161,10 @@ pub async fn read_pids(
                 None => {}
             }
         }
-        Ok(samples)
+        match last_error {
+            Some(err) if attempted == 0 => Err(localize_error(&lang, err)),
+            _ => Ok(samples),
+        }
     })
     .await
     .map_err(|error| tr(&join_lang, "task_read_pid", &[("detail", detail(error))]))?
@@ -162,13 +181,32 @@ pub async fn read_dtcs(state: State<'_, AppState>) -> Result<DtcReport, String> 
             .as_mut()
             .ok_or_else(|| tr(&lang, "not_connected_ecu", &[]))?;
         let stored = elm.read_dtcs(0x03).map_err(|e| localize_error(&lang, e))?;
-        let pending = elm.read_dtcs(0x07).map_err(|e| localize_error(&lang, e))?;
-        let permanent = elm.read_dtcs(0x0A).map_err(|e| localize_error(&lang, e))?;
+        // Older ECUs (K-line, J1850, JOBD) often reject Mode 07 / 0A with `?`.
+        // Keep the stored codes instead of failing the whole report.
+        let pending = elm.read_dtcs(0x07).unwrap_or_default();
+        let permanent = elm.read_dtcs(0x0A).unwrap_or_default();
         Ok(DtcReport {
             stored,
             pending,
             permanent,
         })
+    })
+    .await
+    .map_err(|error| tr(&join_lang, "task_dtc", &[("detail", detail(error))]))?
+}
+
+#[tauri::command]
+pub async fn read_freeze_frame(state: State<'_, AppState>) -> Result<FreezeFrame, String> {
+    let state = state.inner().clone();
+    let lang = state.lang();
+    let join_lang = lang.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<FreezeFrame, String> {
+        let mut guard = state.connection.lock().unwrap();
+        let elm = guard
+            .as_mut()
+            .ok_or_else(|| tr(&lang, "not_connected_ecu", &[]))?;
+        elm.read_freeze_frame()
+            .map_err(|error| localize_error(&lang, error))
     })
     .await
     .map_err(|error| tr(&join_lang, "task_dtc", &[("detail", detail(error))]))?
@@ -341,8 +379,8 @@ fn build_transport(
                 Err(tr(lang, "serial_mobile", &[]))
             }
         }
-        TransportConfig::Demo => Ok((
-            Box::new(DemoTransport::new()),
+        TransportConfig::Demo { vehicle } => Ok((
+            Box::new(DemoTransport::with_vehicle(vehicle.as_deref() == Some("motor"))),
             "demo".into(),
             tr(lang, "target_demo", &[]),
         )),

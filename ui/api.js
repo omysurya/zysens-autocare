@@ -28,12 +28,14 @@ export const setWindowTitle = async (title) => {
 };
 
 export const setLanguage = (lang) => invoke("set_language", { lang });
-export const connect = (config) => invoke("connect", { config });
+export const connect = (config, protocol) =>
+  invoke("connect", { config, protocol: protocol && protocol !== "0" ? protocol : null });
 export const disconnect = () => invoke("disconnect");
 export const connectionInfo = () => invoke("connection_info");
 export const readPids = (pids) => invoke("read_pids", { pids });
 export const readDtcs = () => invoke("read_dtcs");
 export const readMode06 = () => invoke("read_mode06");
+export const readFreezeFrame = () => invoke("read_freeze_frame");
 export const clearDtcs = () => invoke("clear_dtcs");
 export const scanBle = (timeoutMs) => invoke("scan_ble", { timeoutMs });
 export const listSerialPorts = () => invoke("list_serial_ports");

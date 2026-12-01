@@ -19,6 +19,11 @@ pub fn decode(pid: u8, data: &[u8]) -> Option<f64> {
         0x14..=0x1B => a / 200.0,
         0x1F => word()?,
         0x21 => word()?,
+        0x22 => word()? * 0.079,
+        0x23 => word()? * 10.0,
+        // Wide-band O2 sensors: equivalence ratio (lambda) in the first word.
+        0x24..=0x2B | 0x34..=0x3B => word()? * 2.0 / 65535.0,
+        0x2C | 0x2E => a * 100.0 / 255.0,
         0x2F => a * 100.0 / 255.0,
         0x30 => a,
         0x31 => word()?,
@@ -32,8 +37,10 @@ pub fn decode(pid: u8, data: &[u8]) -> Option<f64> {
         0x46 => a - 40.0,
         0x47 | 0x48 | 0x49 | 0x4A | 0x4B | 0x4C => a * 100.0 / 255.0,
         0x4D | 0x4E => word()?,
-        0x51 => word()? * 100.0 / 65535.0,
-        0x52 => word()? / 100.0,
+        // PID 51 is the fuel type enum (see `elm::fuel_type_label`), not a number.
+        0x52 => a * 100.0 / 255.0,
+        0x53 => word()? / 200.0,
+        0x59 => word()? * 10.0,
         0x5A | 0x5B => a * 100.0 / 255.0,
         0x5C => a - 40.0,
         0x5D => word()? / 128.0 - 210.0,
@@ -95,6 +102,21 @@ mod tests {
     #[test]
     fn decodes_odometer() {
         close(decode(0xA6, &[0x00, 0x12, 0xD6, 0x80]), 123_456.0);
+    }
+
+    #[test]
+    fn decodes_fuel_rail_and_lambda() {
+        close(decode(0x23, &[0x0B, 0xB8]), 30_000.0);
+        close(decode(0x24, &[0x80, 0x00, 0x00, 0x00]), 1.00002);
+        close(decode(0x59, &[0x03, 0xE8]), 10_000.0);
+        assert_eq!(decode(0x24, &[0x80]), None);
+    }
+
+    #[test]
+    fn decodes_ethanol_and_evap() {
+        close(decode(0x52, &[0xFF]), 100.0);
+        close(decode(0x53, &[0x03, 0xE8]), 5.0);
+        assert_eq!(decode(0x51, &[0x08]), None);
     }
 
     #[test]

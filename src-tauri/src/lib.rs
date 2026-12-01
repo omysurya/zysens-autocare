@@ -55,6 +55,7 @@ pub fn run() {
             commands::read_pids,
             commands::read_dtcs,
             commands::read_mode06,
+            commands::read_freeze_frame,
             commands::clear_dtcs,
             commands::refresh_ecu,
             commands::scan_ble,
